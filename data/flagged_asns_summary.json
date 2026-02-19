@@ -1,0 +1,108 @@
+{
+  "ISP/Infrastructure Partners": [
+    {
+      "asn": "AS9498",
+      "name": "Bharti Airtel",
+      "region": "India",
+      "change": "+581.5%",
+      "type": "ISP/Mobile"
+    },
+    {
+      "asn": "AS4761",
+      "name": "Indosat",
+      "region": "Indonesia",
+      "change": "+397.5%",
+      "type": "ISP/Mobile"
+    },
+    {
+      "asn": "AS55836",
+      "name": "Reliance Jio",
+      "region": "India",
+      "change": "+361.2%",
+      "type": "ISP/Mobile"
+    },
+    {
+      "asn": "AS7713",
+      "name": "Telkom Indonesia",
+      "region": "Indonesia",
+      "change": "+184.6%",
+      "type": "ISP/Telco"
+    },
+    {
+      "asn": "AS28573",
+      "name": "Claro Brazil",
+      "region": "Brazil",
+      "change": "+139.5%",
+      "type": "ISP/Mobile"
+    }
+  ],
+  "Email Delivery": [
+    {
+      "asn": "AS15169",
+      "name": "Google Cloud/Gmail",
+      "region": "Global",
+      "change": "+216.3%",
+      "type": "Email/Cloud"
+    },
+    {
+      "asn": "AS714",
+      "name": "Apple iCloud",
+      "region": "Global",
+      "change": "+199.0%",
+      "type": "Email"
+    },
+    {
+      "asn": "AS135226",
+      "name": "Zoho Mail",
+      "region": "India",
+      "change": "+419.0%",
+      "type": "Email"
+    }
+  ],
+  "Internet Exchange Points": [
+    {
+      "asn": "AS50629",
+      "name": "DE-CIX Mumbai",
+      "region": "India",
+      "change": "+961.5%",
+      "type": "IXP"
+    }
+  ],
+  "Transit Providers (from AS Path)": [
+    {
+      "asn": "AS1299",
+      "name": "Telia",
+      "region": "Global",
+      "change": "N/A",
+      "type": "Transit"
+    },
+    {
+      "asn": "AS174",
+      "name": "Cogent",
+      "region": "Global",
+      "change": "N/A",
+      "type": "Transit"
+    },
+    {
+      "asn": "AS2914",
+      "name": "NTT",
+      "region": "Global",
+      "change": "N/A",
+      "type": "Transit"
+    },
+    {
+      "asn": "AS3257",
+      "name": "GTT",
+      "region": "Global",
+      "change": "N/A",
+      "type": "Transit"
+    },
+    {
+      "asn": "AS3356",
+      "name": "Lumen/Level3",
+      "region": "Global",
+      "change": "N/A",
+      "type": "Transit"
+    }
+  ]
+}

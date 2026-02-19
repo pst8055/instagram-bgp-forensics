@@ -1,0 +1,241 @@
+{
+  "incident": "Instagram Password Reset Flood",
+  "date": "2026-01-09",
+  "peak_time_utc": "08:25:00",
+  "affected_datacenters": [
+    {
+      "rank": 1,
+      "region": "INDIA",
+      "facility": "Equinix MB1 - Mumbai + DE-CIX Mumbai IXP",
+      "address": "Boomerang Chandivali Farm Road, Mumbai",
+      "evidence": "DE-CIX Mumbai +961.5%, Bharti Airtel +581%",
+      "ipv6_prefixes": 7,
+      "role": "South Asia primary hub - CRITICAL LOAD",
+      "response_time": "08:28 UTC"
+    },
+    {
+      "rank": 2,
+      "region": "INDONESIA",
+      "facility": "NTT Jakarta 2 (JKT2)",
+      "address": "Jalan Kuningan Barat No.8, Jakarta",
+      "evidence": "Indosat +397.5%, Telkom +184.6%",
+      "ipv6_prefixes": 5,
+      "role": "SEA hub - FIRST TO RESPOND (possible attack origin)",
+      "response_time": "08:23 UTC"
+    },
+    {
+      "rank": 3,
+      "region": "IRELAND",
+      "facility": "Meta Clonee Data Center (OWNED)",
+      "address": "Clonee, Co. Meath, Ireland",
+      "evidence": "EU GDPR processing, email delivery hub",
+      "ipv6_prefixes": 18,
+      "role": "EU primary + email processing - HIGH LOAD",
+      "response_time": "08:25 UTC"
+    },
+    {
+      "rank": 4,
+      "region": "SINGAPORE",
+      "facility": "Equinix SG1/SG3",
+      "address": "20 Ayer Rajah Crescent, Singapore",
+      "evidence": "Regional hub for SEA traffic",
+      "ipv6_prefixes": 11,
+      "role": "SEA routing hub - supporting Indonesia load",
+      "response_time": "08:26 UTC"
+    },
+    {
+      "rank": 5,
+      "region": "BRAZIL",
+      "facility": "Equinix SP4 - S\u00e3o Paulo",
+      "address": "Av. Ceci, 1900, Barueri",
+      "evidence": "Claro Brazil +139.5%",
+      "ipv6_prefixes": 6,
+      "role": "LATAM gateway - secondary response",
+      "response_time": "08:27 UTC"
+    },
+    {
+      "rank": 6,
+      "region": "USA (EMAIL)",
+      "facility": "Multiple (Ashburn, Atlanta)",
+      "address": "21715 Filigree Ct, Ashburn / 56 Marietta St, Atlanta",
+      "evidence": "Google Cloud +216%, Apple iCloud +199%",
+      "ipv6_prefixes": 83,
+      "role": "Email queue processing",
+      "response_time": "08:57 UTC (32 min delay)"
+    }
+  ],
+  "partner_mapping": {
+    "India (Bharti Airtel +581%, Jio +361%, DE-CIX Mumbai +961%)": {
+      "cities": [
+        "Mumbai",
+        "Chennai",
+        "Noida",
+        "Delhi"
+      ],
+      "ipv6_prefixes": 19,
+      "facilities": [
+        {
+          "name": "Equinix MB1 - Mumbai",
+          "address": "Boomerang Chandivali Farm Road",
+          "type": "Colo"
+        },
+        {
+          "name": "STT Chennai 1",
+          "address": "4, Swami Sivananda Salai",
+          "type": "Colo"
+        },
+        {
+          "name": "Sify Greenfort - Noida",
+          "address": "B7, Block A, Sector 132",
+          "type": "Colo"
+        },
+        {
+          "name": "Bharti Airtel Santhome",
+          "address": "Bharti Towers, Chennai",
+          "type": "Colo"
+        },
+        {
+          "name": "STT Hyderabad 1",
+          "address": "Videsh Sanchar Bhavan",
+          "type": "Colo"
+        }
+      ],
+      "ixps": [
+        "DE-CIX Mumbai",
+        "DE-CIX Chennai",
+        "DE-CIX Delhi",
+        "Extreme IX"
+      ],
+      "attack_correlation": "CRITICAL - Highest traffic spike region"
+    },
+    "Indonesia (Indosat +397%, Telkom +184%)": {
+      "cities": [
+        "Jakarta"
+      ],
+      "ipv6_prefixes": 5,
+      "facilities": [
+        {
+          "name": "NTT Jakarta 2 (JKT2)",
+          "address": "Jalan Kuningan Barat No.8",
+          "type": "Colo"
+        },
+        {
+          "name": "DCI Indonesia (JK5)",
+          "address": "Jalan Jawa, MM2100 Industrial Area",
+          "type": "Colo"
+        }
+      ],
+      "ixps": [
+        "IIX-Jakarta",
+        "OpenIXP Jakarta"
+      ],
+      "attack_correlation": "FIRST RESPONDER - Attack origin indicator"
+    },
+    "Brazil (Claro +139%)": {
+      "cities": [
+        "S\u00e3o Paulo (Barueri)",
+        "Rio de Janeiro",
+        "Fortaleza"
+      ],
+      "ipv6_prefixes": 12,
+      "facilities": [
+        {
+          "name": "Equinix SP4 - S\u00e3o Paulo",
+          "address": "Av. Ceci, 1900 - Res. Tambore, Barueri",
+          "type": "Colo"
+        },
+        {
+          "name": "Equinix RJ2 - Rio de Janeiro",
+          "address": "Estrada Adhemar Bebiano, 1380",
+          "type": "Colo"
+        },
+        {
+          "name": "Tecto TFOR1/2 - Fortaleza",
+          "address": "Rua Raimundo Esteves 333",
+          "type": "Colo"
+        }
+      ],
+      "ixps": [
+        "IX.br S\u00e3o Paulo",
+        "IX.br Rio",
+        "IX.br Fortaleza"
+      ],
+      "attack_correlation": "LATAM gateway - secondary response"
+    },
+    "Email Delivery (Google +216%, Apple +199%, Zoho +419%)": {
+      "cities": [
+        "Dublin",
+        "Atlanta",
+        "Ashburn"
+      ],
+      "ipv6_prefixes": 30,
+      "facilities": [
+        {
+          "name": "Meta Clonee Data Center",
+          "address": "Clonee, Co. Meath, Ireland",
+          "type": "Owned"
+        },
+        {
+          "name": "Digital Realty ATL",
+          "address": "56 Marietta Street, Atlanta",
+          "type": "Colo"
+        },
+        {
+          "name": "Equinix DC1-DC15 - Ashburn",
+          "address": "21715 Filigree Ct",
+          "type": "Colo"
+        }
+      ],
+      "ixps": [
+        "INEX Dublin",
+        "Digital Realty Atlanta",
+        "Equinix Ashburn"
+      ],
+      "attack_correlation": "EMAIL PROCESSING - 32 min delay to peak"
+    }
+  },
+  "attack_flow": [
+    [
+      "08:23 UTC",
+      "Indosat (Indonesia)",
+      "+397%",
+      "FIRST RESPONDER - 2 min before Meta peak"
+    ],
+    [
+      "08:25 UTC",
+      "META PLATFORMS PEAK",
+      "1,473 updates/min",
+      "Global infrastructure stress"
+    ],
+    [
+      "08:27 UTC",
+      "Claro Brazil",
+      "+139%",
+      "LATAM response"
+    ],
+    [
+      "08:28 UTC",
+      "Bharti Airtel (India)",
+      "+581%",
+      "South Asia response"
+    ],
+    [
+      "08:28 UTC",
+      "Reliance Jio (India)",
+      "+361%",
+      "India mobile response"
+    ],
+    [
+      "08:28 UTC",
+      "Telkom Indonesia",
+      "+184%",
+      "Indonesia telco response"
+    ],
+    [
+      "08:57 UTC",
+      "Google Cloud (Gmail)",
+      "+216%",
+      "Email delivery queue peak"
+    ]
+  ]
+}

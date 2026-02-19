@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Breach Investigation Dashboard - January 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 30px;
+            border-bottom: 2px solid #00d2d3;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            color: #00d2d3;
+            text-shadow: 0 0 20px rgba(0, 210, 211, 0.3);
+        }
+        .header p {
+            color: #888;
+            margin-top: 10px;
+        }
+        .classification {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            50% { box-shadow: 0 0 20px 10px rgba(255, 107, 107, 0); }
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .panel {
+            background: rgba(22, 33, 62, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(0, 210, 211, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 210, 211, 0.2);
+        }
+        .panel h2 {
+            color: #00d2d3;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 210, 211, 0.3);
+        }
+        .full-width {
+            grid-column: span 4;
+        }
+        .half-width {
+            grid-column: span 2;
+        }
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            padding: 30px 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: linear-gradient(90deg, #ff6b6b, #ff9f43, #feca57, #54a0ff, #5f27cd);
+        }
+        .timeline-event {
+            text-align: center;
+            z-index: 1;
+            flex: 1;
+        }
+        .timeline-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 3px solid white;
+            font-size: 0.8em;
+        }
+        .timeline-label {
+            font-size: 0.85em;
+            color: #ccc;
+            line-height: 1.4;
+        }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .metric-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            display: block;
+        }
+        .metric-label {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+        .evidence-list {
+            list-style: none;
+        }
+        .evidence-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .evidence-list li:last-child {
+            border-bottom: none;
+        }
+        .evidence-source {
+            color: #888;
+        }
+        .evidence-status {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .status-confirmed { background: #00d2d3; color: #1a1a2e; }
+        .status-high { background: #ff9f43; color: #1a1a2e; }
+        .status-medium { background: #feca57; color: #1a1a2e; }
+        .ioc-section {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .ioc-section h4 {
+            color: #ff9f43;
+            margin-bottom: 10px;
+        }
+        .ioc-section code {
+            color: #54a0ff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        th {
+            color: #00d2d3;
+            font-weight: 600;
+        }
+        .spike-indicator {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .normal-indicator {
+            color: #54a0ff;
+        }
+        .chart-placeholder {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .chart-placeholder img {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 180px;
+            padding: 10px;
+        }
+        .bar {
+            width: 40px;
+            background: linear-gradient(to top, #54a0ff, #00d2d3);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .bar:hover {
+            opacity: 0.8;
+        }
+        .bar.attack {
+            background: linear-gradient(to top, #ff6b6b, #ff9f43);
+        }
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7em;
+            color: #888;
+            white-space: nowrap;
+        }
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75em;
+            color: #fff;
+            white-space: nowrap;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .threat-actor {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #ff6b6b;
+        }
+        .threat-actor-icon {
+            font-size: 2.5em;
+        }
+        .attack-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .attack-stage {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+        .stage-1 { border-color: #ff6b6b; }
+        .stage-2 { border-color: #ff9f43; }
+        .stage-3 { border-color: #feca57; }
+        .stage-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stage-desc {
+            font-size: 0.9em;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>INSTAGRAM BREACH INVESTIGATION</h1>
+        <p>AS32934 (Meta) | January 2026 | Forensic Analysis Report</p>
+        <div class="classification">CONFIRMED ATTACK</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Timeline Panel -->
+        <div class="panel full-width">
+            <h2>ATTACK TIMELINE</h2>
+            <div class="timeline">
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #ff6b6b;">2024</div>
+                    <div class="timeline-label"><strong>Late 2024</strong><br>API Scraping Campaign</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #ff9f43;">Jan 7</div>
+                    <div class="timeline-label"><strong>Jan 7, 2026</strong><br>Data Posted to BreachForums</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #feca57;">Jan 8</div>
+                    <div class="timeline-label"><strong>Jan 8, 2026</strong><br>Password Reset Flood Begins</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #54a0ff;">Jan 10</div>
+                    <div class="timeline-label"><strong>Jan 10, 2026</strong><br>User Complaints Spike</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #5f27cd;">Jan 11</div>
+                    <div class="timeline-label"><strong>Jan 11, 2026</strong><br>Meta Patches (+394% BGP)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="panel half-width">
+            <h2>KEY METRICS</h2>
+            <div class="metric-grid">
+                <div class="metric-card">
+                    <span class="metric-value" style="color: #54a0ff;">869,514</span>
+                    <span class="metric-label">Total BGP Updates</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value" style="color: #ff6b6b;">106,200</span>
+                    <span class="metric-label">Peak Day (Jan 6)</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value" style="color: #ff9f43;">6.2M</span>
+                    <span class="metric-label">Accounts Breached</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value" style="color: #feca57;">69</span>
+                    <span class="metric-label">Phishing Domains</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value" style="color: #5f27cd;">+394%</span>
+                    <span class="metric-label">BGP Spike</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-value" style="color: #00d2d3;">4 Days</span>
+                    <span class="metric-label">Attack Duration</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- OSINT Evidence -->
+        <div class="panel half-width">
+            <h2>OSINT EVIDENCE</h2>
+            <ul class="evidence-list">
+                <li>
+                    <span class="evidence-source">Have I Been Pwned</span>
+                    <span class="evidence-status status-confirmed">CONFIRMED</span>
+                </li>
+                <li>
+                    <span class="evidence-source">Certificate Transparency</span>
+                    <span class="evidence-status status-high">69 DOMAINS</span>
+                </li>
+                <li>
+                    <span class="evidence-source">Spamhaus Blocklist</span>
+                    <span class="evidence-status status-medium">PBL LISTED</span>
+                </li>
+                <li>
+                    <span class="evidence-source">BGP Analysis (RIPE)</span>
+                    <span class="evidence-status status-confirmed">+394% SPIKE</span>
+                </li>
+                <li>
+                    <span class="evidence-source">BreachForums Intel</span>
+                    <span class="evidence-status status-high">VERIFIED</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Daily Traffic Chart -->
+        <div class="panel half-width">
+            <h2>DAILY BGP UPDATE VOLUME</h2>
+            <div class="bar-chart">
+                <div class="bar" style="height: 76%;">
+                    <span class="bar-value">80.7K</span>
+                    <span class="bar-label">Jan 1</span>
+                </div>
+                <div class="bar" style="height: 45%;">
+                    <span class="bar-value">47.7K</span>
+                    <span class="bar-label">Jan 2</span>
+                </div>
+                <div class="bar" style="height: 49%;">
+                    <span class="bar-value">52K</span>
+                    <span class="bar-label">Jan 3</span>
+                </div>
+                <div class="bar" style="height: 57%;">
+                    <span class="bar-value">60.8K</span>
+                    <span class="bar-label">Jan 4</span>
+                </div>
+                <div class="bar attack" style="height: 81%;">
+                    <span class="bar-value">85.8K</span>
+                    <span class="bar-label">Jan 5</span>
+                </div>
+                <div class="bar attack" style="height: 100%;">
+                    <span class="bar-value">106K</span>
+                    <span class="bar-label">Jan 6</span>
+                </div>
+                <div class="bar attack" style="height: 81%;">
+                    <span class="bar-value">85.8K</span>
+                    <span class="bar-label">Jan 7</span>
+                </div>
+                <div class="bar attack" style="height: 68%;">
+                    <span class="bar-value">72.6K</span>
+                    <span class="bar-label">Jan 8</span>
+                </div>
+                <div class="bar attack" style="height: 71%;">
+                    <span class="bar-value">74.9K</span>
+                    <span class="bar-label">Jan 9</span>
+                </div>
+                <div class="bar" style="height: 57%;">
+                    <span class="bar-value">61K</span>
+                    <span class="bar-label">Jan 10</span>
+                </div>
+                <div class="bar attack" style="height: 66%;">
+                    <span class="bar-value">70.2K</span>
+                    <span class="bar-label">Jan 11</span>
+                </div>
+                <div class="bar" style="height: 56%;">
+                    <span class="bar-value">59.9K</span>
+                    <span class="bar-label">Jan 12</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Actor -->
+        <div class="panel half-width">
+            <h2>THREAT ACTOR PROFILE</h2>
+            <div class="threat-actor">
+                <div class="threat-actor-icon">👤</div>
+                <div>
+                    <strong style="color: #ff6b6b;">Solonik (aka Subkek)</strong>
+                    <p style="color: #888; font-size: 0.9em; margin-top: 5px;">
+                        Active on BreachForums<br>
+                        Posted "INSTAGRAM.COM 17M GLOBAL USERS"<br>
+                        Method: API Rate-Limit Bypass
+                    </p>
+                </div>
+            </div>
+            <div class="attack-flow" style="margin-top: 20px;">
+                <div class="attack-stage stage-1">
+                    <div class="stage-title" style="color: #ff6b6b;">Stage 1: Data Collection</div>
+                    <div class="stage-desc">API scraping over 3 months (Late 2024)</div>
+                </div>
+                <div class="attack-stage stage-2">
+                    <div class="stage-title" style="color: #ff9f43;">Stage 2: Data Publication</div>
+                    <div class="stage-desc">Free dataset posted to BreachForums (Jan 7)</div>
+                </div>
+                <div class="attack-stage stage-3">
+                    <div class="stage-title" style="color: #feca57;">Stage 3: Exploitation</div>
+                    <div class="stage-desc">Mass password reset flood (Jan 8-11)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hourly Comparison Table -->
+        <div class="panel half-width">
+            <h2>JAN 10 vs JAN 11 HOURLY COMPARISON</h2>
+            <table>
+                <tr>
+                    <th>Hour (UTC)</th>
+                    <th>Jan 10</th>
+                    <th>Jan 11</th>
+                    <th>Change</th>
+                </tr>
+                <tr>
+                    <td>00:00</td>
+                    <td class="normal-indicator">1,496</td>
+                    <td class="spike-indicator">7,400</td>
+                    <td class="spike-indicator">+394.7%</td>
+                </tr>
+                <tr>
+                    <td>01:00</td>
+                    <td class="normal-indicator">3,567</td>
+                    <td class="spike-indicator">8,103</td>
+                    <td class="spike-indicator">+127.2%</td>
+                </tr>
+                <tr>
+                    <td>02:00</td>
+                    <td class="normal-indicator">4,412</td>
+                    <td class="spike-indicator">6,243</td>
+                    <td class="spike-indicator">+41.5%</td>
+                </tr>
+                <tr>
+                    <td>05:00</td>
+                    <td class="normal-indicator">2,864</td>
+                    <td class="spike-indicator">7,343</td>
+                    <td class="spike-indicator">+156.4%</td>
+                </tr>
+                <tr>
+                    <td>06:00</td>
+                    <td class="normal-indicator">1,414</td>
+                    <td class="spike-indicator">3,938</td>
+                    <td class="spike-indicator">+178.5%</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- IOCs Panel -->
+        <div class="panel half-width">
+            <h2>INDICATORS OF COMPROMISE (IOCs)</h2>
+            <div class="ioc-section">
+                <h4>Network Indicators</h4>
+                <code>ASN: AS32934</code> (Meta/Instagram)<br>
+                <code>IP: 157.240.0.0/17</code> (Meta primary)<br>
+                <code>IP: 57.144.0.0/12</code> (Meta new allocation)<br>
+                <code>Target: i.instagram.com</code> (API endpoint)
+            </div>
+            <div class="ioc-section">
+                <h4>Exploited Endpoints</h4>
+                <code>/api/v1/users/{id}/info/</code><br>
+                <code>/api/v1/accounts/contact_point_prefill/</code><br>
+                <code>/api/v1/accounts/password/reset/</code>
+            </div>
+            <div class="ioc-section">
+                <h4>Phishing Domain Patterns</h4>
+                <code>*instagram*login*</code><br>
+                <code>*instagram*verify*</code><br>
+                <code>*instagram*security*</code><br>
+                <code>*instagram*support*</code>
+            </div>
+        </div>
+
+        <!-- Data Exposed -->
+        <div class="panel">
+            <h2>DATA EXPOSED</h2>
+            <ul class="evidence-list">
+                <li>
+                    <span>Email Addresses</span>
+                    <span style="color: #ff6b6b;">✓</span>
+                </li>
+                <li>
+                    <span>Phone Numbers</span>
+                    <span style="color: #ff6b6b;">✓</span>
+                </li>
+                <li>
+                    <span>Usernames</span>
+                    <span style="color: #ff6b6b;">✓</span>
+                </li>
+                <li>
+                    <span>Display Names</span>
+                    <span style="color: #ff6b6b;">✓</span>
+                </li>
+                <li>
+                    <span>Geographic Locations</span>
+                    <span style="color: #ff6b6b;">✓</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Negative Evidence -->
+        <div class="panel">
+            <h2>NEGATIVE EVIDENCE</h2>
+            <ul class="evidence-list">
+                <li>
+                    <span>BGP Hijacking</span>
+                    <span style="color: #00d2d3;">None</span>
+                </li>
+                <li>
+                    <span>Malware IOCs</span>
+                    <span style="color: #00d2d3;">None</span>
+                </li>
+                <li>
+                    <span>C2 Infrastructure</span>
+                    <span style="color: #00d2d3;">None</span>
+                </li>
+                <li>
+                    <span>DDoS Indicators</span>
+                    <span style="color: #00d2d3;">None</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="panel half-width">
+            <h2>RECOMMENDATIONS</h2>
+            <div class="attack-flow">
+                <div class="attack-stage" style="border-color: #00d2d3;">
+                    <div class="stage-title" style="color: #00d2d3;">1. Monitor CT Logs</div>
+                    <div class="stage-desc">Track Certificate Transparency for new phishing domains</div>
+                </div>
+                <div class="attack-stage" style="border-color: #54a0ff;">
+                    <div class="stage-title" style="color: #54a0ff;">2. Block Phishing Patterns</div>
+                    <div class="stage-desc">Deploy pattern-based blocking at network edge</div>
+                </div>
+                <div class="attack-stage" style="border-color: #5f27cd;">
+                    <div class="stage-title" style="color: #5f27cd;">3. User Alerts</div>
+                    <div class="stage-desc">Notify affected users about credential stuffing risks</div>
+                </div>
+                <div class="attack-stage" style="border-color: #ff9f43;">
+                    <div class="stage-title" style="color: #ff9f43;">4. Monitor for Stuffing</div>
+                    <div class="stage-desc">Watch for credential stuffing attempts using leaked data</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Generated: January 13, 2026 | Investigation: Instagram Data Breach | AS32934 (Meta)</p>
+        <p style="margin-top: 10px;">Data Sources: RIPE RIS, Have I Been Pwned, Certificate Transparency, Spamhaus, Shodan</p>
+    </div>
+</body>
+</html>

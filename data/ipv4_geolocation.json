@@ -1,0 +1,50 @@
+{
+  "157.240.11.0/24": {
+    "city": "Los Angeles",
+    "country": "United States",
+    "isp": "Facebook, Inc.",
+    "org": "Facebook, Inc."
+  },
+  "31.13.70.0/24": {
+    "city": "Los Angeles",
+    "country": "United States",
+    "isp": "Facebook, Inc.",
+    "org": "Meta Platforms Ireland Limited"
+  },
+  "57.141.15.0/24": {
+    "city": "Los Angeles",
+    "country": "United States",
+    "isp": "Facebook, Inc.",
+    "org": "Meta Platforms Ireland Limited"
+  },
+  "57.141.14.0/24": {
+    "city": "Los Angeles",
+    "country": "United States",
+    "isp": "Facebook, Inc.",
+    "org": "Meta Platforms Ireland Limited"
+  },
+  "57.144.202.0/23": {
+    "city": "Los Angeles",
+    "country": "United States",
+    "isp": "Facebook, Inc.",
+    "org": "Meta Platforms Ireland Limited"
+  },
+  "31.13.83.0/24": {
+    "city": "Madrid",
+    "country": "Spain",
+    "isp": "Facebook, Inc.",
+    "org": "Meta Platforms Ireland Limited"
+  },
+  "157.240.5.0/24": {
+    "city": "Madrid",
+    "country": "Spain",
+    "isp": "Facebook, Inc.",
+    "org": "Facebook, Inc."
+  },
+  "129.134.29.0/24": {
+    "city": "Sterling",
+    "country": "United States",
+    "isp": "Facebook, Inc.",
+    "org": "Facebook, Inc."
+  }
+}

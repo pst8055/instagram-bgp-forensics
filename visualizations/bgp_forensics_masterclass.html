@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGP Network Forensics Masterclass - Learning Through Real Investigation</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0e14 0%, #0d1420 50%, #0a0e14 100%);
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #00d4ff;
+            background: linear-gradient(180deg, rgba(0,212,255,0.15) 0%, transparent 100%);
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00d4ff, #0088cc);
+            color: #0a0e14;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .header h1 span {
+            color: #00d4ff;
+        }
+
+        .header .subtitle {
+            color: #7a8a9a;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .header .meta {
+            color: #4a5a6a;
+            font-size: 0.9em;
+        }
+
+        /* Module Section */
+        .module {
+            background: rgba(13, 20, 32, 0.95);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #1e2d3d;
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #1e2d3d;
+        }
+
+        .module-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00d4ff, #0088cc);
+            color: #0a0e14;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .module-title {
+            flex: 1;
+        }
+
+        .module-title h2 {
+            color: #fff;
+            font-size: 1.4em;
+            margin-bottom: 5px;
+        }
+
+        .module-title .duration {
+            color: #00d4ff;
+            font-size: 0.85em;
+        }
+
+        /* Learning Objectives */
+        .learning-objectives {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .learning-objectives h3 {
+            color: #00d4ff;
+            font-size: 1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .learning-objectives ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .learning-objectives li {
+            padding: 6px 0;
+            color: #b0c0d0;
+            font-size: 0.9em;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .learning-objectives li::before {
+            content: '✓';
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        /* Concept Box */
+        .concept-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .concept-box.warning {
+            border-left-color: #ff9500;
+            background: rgba(255, 149, 0, 0.1);
+        }
+
+        .concept-box.important {
+            border-left-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        .concept-box.success {
+            border-left-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .concept-box h4 {
+            color: #00d4ff;
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .concept-box.warning h4 { color: #ff9500; }
+        .concept-box.important h4 { color: #ff4444; }
+        .concept-box.success h4 { color: #00ff88; }
+
+        .concept-box p, .concept-box ul {
+            color: #b0c0d0;
+            font-size: 0.95em;
+        }
+
+        .concept-box ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .concept-box li {
+            margin: 6px 0;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            border: 1px solid #1e2d3d;
+        }
+
+        .code-block .comment { color: #6a737d; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .url { color: #00d4ff; }
+        .code-block .param { color: #ffa657; }
+
+        /* Two Column Layout */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        /* Definition List */
+        .definition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .definition-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #1e2d3d;
+            transition: all 0.3s;
+        }
+
+        .definition-card:hover {
+            border-color: #00d4ff;
+            transform: translateY(-2px);
+        }
+
+        .definition-card h5 {
+            color: #00d4ff;
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+
+        .definition-card p {
+            color: #8b949e;
+            font-size: 0.85em;
+        }
+
+        /* Exercise Box */
+        .exercise-box {
+            background: linear-gradient(135deg, rgba(170, 68, 255, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border: 2px solid #aa44ff;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .exercise-box h4 {
+            color: #aa44ff;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .exercise-box ol {
+            padding-left: 25px;
+            color: #b0c0d0;
+        }
+
+        .exercise-box li {
+            margin: 10px 0;
+        }
+
+        /* Quiz Section */
+        .quiz-box {
+            background: rgba(255, 193, 7, 0.1);
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .quiz-box h4 {
+            color: #ffc107;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .quiz-question {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .quiz-question p {
+            color: #e6edf3;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 8px;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #1e2d3d;
+            border-radius: 6px;
+            padding: 10px 15px;
+            color: #8b949e;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: #00d4ff;
+            color: #e6edf3;
+        }
+
+        /* Chart Container */
+        .chart-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .chart-section h4 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-explanation {
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #b0c0d0;
+        }
+
+        /* Methodology Steps */
+        .methodology-steps {
+            display: grid;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .method-step {
+            display: flex;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #1e2d3d;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: #00d4ff;
+            color: #0a0e14;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content h5 {
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: #8b949e;
+            font-size: 0.9em;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #1e2d3d;
+        }
+
+        th {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* Heatmap */
+        .heatmap-demo {
+            display: grid;
+            grid-template-columns: 60px repeat(12, 1fr);
+            gap: 3px;
+            font-size: 0.7em;
+            margin: 20px 0;
+        }
+
+        .heatmap-cell {
+            padding: 10px 5px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .heatmap-header { background: rgba(0, 212, 255, 0.2); color: #00d4ff; font-weight: bold; }
+        .heatmap-label { background: rgba(0, 0, 0, 0.3); color: #7a8a9a; }
+        .heat-low { background: #1a1a2e; color: #4a5a6a; }
+        .heat-med { background: #4a2020; color: #ccc; }
+        .heat-high { background: #aa3030; color: #fff; font-weight: bold; }
+        .heat-critical { background: #ff0000; color: #fff; font-weight: bold; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #4a5a6a;
+            border-top: 1px solid #1e2d3d;
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .two-column { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-badge">Network Forensics Training</div>
+            <h1>BGP <span>Network Forensics</span> Masterclass</h1>
+            <p class="subtitle">Learn Investigation Techniques Through a Real-World Case Study</p>
+            <p class="meta">Case Study: Instagram Data Breach Investigation (January 2026) | Skill Level: Intermediate to Advanced</p>
+        </div>
+
+        <!-- MODULE 1: Introduction to BGP Forensics -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">1</div>
+                <div class="module-title">
+                    <h2>Introduction to BGP Forensics</h2>
+                    <span class="duration">Foundation Concepts</span>
+                </div>
+            </div>
+
+            <div class="learning-objectives">
+                <h3>Learning Objectives</h3>
+                <ul>
+                    <li>Understand the role of BGP in internet infrastructure</li>
+                    <li>Explain how BGP data can reveal security incidents</li>
+                    <li>Identify key terminology used in network forensics</li>
+                    <li>Recognize the difference between direct and indirect observation</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>What is BGP?</h4>
+                <p><strong>Border Gateway Protocol (BGP)</strong> is the postal service of the internet. Just as postal services determine how mail routes between cities and countries, BGP determines how data packets route between networks (called Autonomous Systems).</p>
+                <ul>
+                    <li><strong>BGP Updates:</strong> Messages that announce changes to routing tables</li>
+                    <li><strong>BGP Announcements:</strong> "I can reach this network via this path"</li>
+                    <li><strong>BGP Withdrawals:</strong> "That route is no longer available"</li>
+                </ul>
+            </div>
+
+            <div class="definition-grid">
+                <div class="definition-card">
+                    <h5>Autonomous System (AS)</h5>
+                    <p>A network under single administrative control with a unique identifier (ASN). Example: AS32934 = Meta Platforms (Facebook, Instagram, WhatsApp).</p>
+                </div>
+                <div class="definition-card">
+                    <h5>ASN (AS Number)</h5>
+                    <p>A unique 16 or 32-bit identifier assigned to each Autonomous System. Used globally to identify networks in BGP routing.</p>
+                </div>
+                <div class="definition-card">
+                    <h5>RIPE RIS</h5>
+                    <p>Routing Information Service - a public repository that collects and stores BGP routing data from collectors at major internet exchange points worldwide.</p>
+                </div>
+                <div class="definition-card">
+                    <h5>Route Collector</h5>
+                    <p>A system that passively collects BGP routing information from multiple peers, creating a historical record of routing changes.</p>
+                </div>
+            </div>
+
+            <div class="concept-box warning">
+                <h4>Critical Understanding: Indirect Observation</h4>
+                <p>In BGP forensics, we observe <strong>infrastructure response</strong>, not the attack itself. This is similar to:</p>
+                <ul>
+                    <li>Measuring earthquake damage by observing hospital admissions (not the earthquake directly)</li>
+                    <li>Detecting a fire by observing fire truck deployments (not the flames)</li>
+                    <li>Identifying a security incident by observing server scaling (not the malicious requests)</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Why this matters:</strong> We cannot see API requests, stolen data, or internal logs. But we CAN see when an organization rapidly scales infrastructure to handle abnormal load.</p>
+            </div>
+
+            <div class="quiz-box">
+                <h4>Knowledge Check</h4>
+                <div class="quiz-question">
+                    <p>Q1: What does BGP forensics allow us to observe?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option">A) The actual attack packets and payloads</div>
+                        <div class="quiz-option">B) Internal security logs and alerts</div>
+                        <div class="quiz-option">C) Infrastructure response to incidents</div>
+                        <div class="quiz-option">D) User credentials being stolen</div>
+                    </div>
+                </div>
+                <div class="quiz-question">
+                    <p>Q2: AS32934 belongs to which organization?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option">A) Google</div>
+                        <div class="quiz-option">B) Amazon Web Services</div>
+                        <div class="quiz-option">C) Meta Platforms (Facebook/Instagram)</div>
+                        <div class="quiz-option">D) Microsoft</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 2: Data Collection Methodology -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">2</div>
+                <div class="module-title">
+                    <h2>Data Collection Methodology</h2>
+                    <span class="duration">Gathering BGP Intelligence</span>
+                </div>
+            </div>
+
+            <div class="learning-objectives">
+                <h3>Learning Objectives</h3>
+                <ul>
+                    <li>Navigate the RIPE RIS API for BGP data collection</li>
+                    <li>Construct proper API queries for investigation periods</li>
+                    <li>Understand data granularity and its impact on analysis</li>
+                    <li>Handle and store collected data properly</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>Primary Data Source: RIPE RIS</h4>
+                <p>RIPE NCC operates the Routing Information Service (RIS), which provides free, public access to BGP routing data. This is our primary intelligence source for BGP forensics.</p>
+            </div>
+
+            <div class="code-block">
+<span class="comment"># RIPE RIS API Endpoint for BGP Updates</span>
+<span class="url">https://stat.ripe.net/data/bgp-updates/data.json</span>
+
+<span class="comment"># Required Parameters:</span>
+<span class="param">resource</span>    = <span class="string">AS32934</span>          <span class="comment"># Target ASN</span>
+<span class="param">starttime</span>   = <span class="string">2026-01-01T00:00</span>  <span class="comment"># Investigation start</span>
+<span class="param">endtime</span>     = <span class="string">2026-01-01T01:00</span>  <span class="comment"># Investigation end</span>
+
+<span class="comment"># Example Full Query:</span>
+<span class="url">https://stat.ripe.net/data/bgp-updates/data.json?resource=AS32934&starttime=2026-01-09T08:00&endtime=2026-01-09T09:00</span>
+
+<span class="comment"># Response contains:</span>
+{
+  "data": {
+    "nr_updates": <span class="string">10228</span>,        <span class="comment"># Total BGP updates in period</span>
+    "updates": [...],           <span class="comment"># Detailed update records</span>
+    "query_starttime": "...",
+    "query_endtime": "..."
+  }
+}
+            </div>
+
+            <div class="methodology-steps">
+                <div class="method-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h5>Define Investigation Window</h5>
+                        <p>Determine the time range for analysis. Include baseline period (before incident), attack period, and recovery period. In our case: Jan 1-4 (baseline), Jan 5-11 (attack), Jan 12+ (post-patch).</p>
+                    </div>
+                </div>
+                <div class="method-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h5>Choose Granularity</h5>
+                        <p>Hourly granularity balances detail with data volume. Daily is too coarse to catch spikes; minute-level creates excessive data. For 13 days at hourly = 312 data points.</p>
+                    </div>
+                </div>
+                <div class="method-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h5>Automate Collection</h5>
+                        <p>Write scripts to query each hour's data systematically. Store raw responses for reproducibility. In our investigation: 302 API calls collected 862,578 BGP update records.</p>
+                    </div>
+                </div>
+                <div class="method-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h5>Validate & Store</h5>
+                        <p>Check for missing data points, API errors, or gaps. Store in structured format (JSON/CSV) with timestamps for audit trail.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h4>Hands-On Exercise</h4>
+                <ol>
+                    <li>Visit <code>https://stat.ripe.net/data/bgp-updates/data.json</code></li>
+                    <li>Query a major ASN (try AS15169 for Google, AS16509 for Amazon)</li>
+                    <li>Compare BGP update volumes between different times of day</li>
+                    <li>Document any patterns you observe</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- MODULE 3: Statistical Analysis -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">3</div>
+                <div class="module-title">
+                    <h2>Statistical Analysis for Anomaly Detection</h2>
+                    <span class="duration">Finding the Signal in the Noise</span>
+                </div>
+            </div>
+
+            <div class="learning-objectives">
+                <h3>Learning Objectives</h3>
+                <ul>
+                    <li>Calculate baseline statistics (mean, standard deviation)</li>
+                    <li>Apply Z-Score analysis for anomaly detection</li>
+                    <li>Interpret statistical significance in forensic context</li>
+                    <li>Identify false positives vs. true anomalies</li>
+                </ul>
+            </div>
+
+            <div class="two-column">
+                <div class="concept-box">
+                    <h4>Baseline Statistics</h4>
+                    <p>Before identifying anomalies, we must understand "normal":</p>
+                    <table style="margin-top: 15px;">
+                        <tr><td><strong>Mean (μ)</strong></td><td>2,944 updates/hour</td></tr>
+                        <tr><td><strong>Standard Deviation (σ)</strong></td><td>1,342</td></tr>
+                        <tr><td><strong>Median</strong></td><td>2,725 updates/hour</td></tr>
+                        <tr><td><strong>Data Points</strong></td><td>288 hours</td></tr>
+                    </table>
+                </div>
+                <div class="concept-box">
+                    <h4>Anomaly Threshold</h4>
+                    <p>Using the <strong>μ + 2σ rule</strong>:</p>
+                    <p style="font-size: 1.2em; color: #ff4444; margin: 15px 0;">
+                        Threshold = 2,944 + (2 × 1,342) = <strong>5,628</strong>
+                    </p>
+                    <p>Any hour with >5,628 updates is statistically anomalous (occurs <2.5% of the time normally).</p>
+                </div>
+            </div>
+
+            <div class="concept-box important">
+                <h4>Z-Score: The Forensic Investigator's Best Friend</h4>
+                <p>Z-Score measures how many standard deviations a value is from the mean:</p>
+                <div style="background: #0d1117; padding: 20px; border-radius: 8px; margin: 15px 0; text-align: center;">
+                    <span style="font-size: 1.5em; color: #00d4ff;">Z = (Observed Value - Mean) / Standard Deviation</span>
+                </div>
+                <table>
+                    <tr><th>Z-Score</th><th>Interpretation</th><th>Probability</th></tr>
+                    <tr><td style="color:#00aa44;">0 - 1</td><td>Normal variation</td><td>~68% of data</td></tr>
+                    <tr><td style="color:#ffaa00;">1 - 2</td><td>Elevated but possible</td><td>~27% of data</td></tr>
+                    <tr><td style="color:#ff4444;">2 - 3</td><td>Statistically significant anomaly</td><td>~4.5% of data</td></tr>
+                    <tr><td style="color:#ff0066;">> 3</td><td>Extreme outlier - investigate!</td><td><0.3% of data</td></tr>
+                    <tr><td style="color:#ff0066; font-weight:bold;">> 5</td><td>Virtually impossible without cause</td><td><0.00001%</td></tr>
+                </table>
+            </div>
+
+            <div class="chart-section">
+                <h4>Z-Score Analysis: Instagram Investigation</h4>
+                <div class="chart-container">
+                    <canvas id="zScoreChart"></canvas>
+                </div>
+                <div class="chart-explanation">
+                    <strong>How to read this chart:</strong> Each bar represents one hour. Green = normal, Yellow = elevated, Red = anomaly, Pink = extreme. Notice the concentration of red/pink bars during January 5-11 (attack period). The highest spike (Z=5.43) on January 9 at 08:00 UTC represents an event that would occur less than 1 in 100,000 times under normal conditions.
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h4>Calculate It Yourself</h4>
+                <p>Given: Peak value = 10,228 updates, Mean = 2,944, Std Dev = 1,342</p>
+                <ol>
+                    <li>Calculate the Z-Score for the peak: Z = (10,228 - 2,944) / 1,342 = ?</li>
+                    <li>What does this Z-Score tell us about the probability of this event occurring naturally?</li>
+                    <li>If baseline mean was 2,513/hr during Jan 1-4, and attack mean was 3,271/hr during Jan 5-11, what is the percentage increase?</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- MODULE 4: Visualization Techniques -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">4</div>
+                <div class="module-title">
+                    <h2>Visualization Techniques</h2>
+                    <span class="duration">Making Data Tell the Story</span>
+                </div>
+            </div>
+
+            <div class="learning-objectives">
+                <h3>Learning Objectives</h3>
+                <ul>
+                    <li>Choose appropriate visualization types for different analyses</li>
+                    <li>Create heatmaps for temporal pattern analysis</li>
+                    <li>Annotate charts to highlight key forensic findings</li>
+                    <li>Compare periods effectively with overlay charts</li>
+                </ul>
+            </div>
+
+            <div class="concept-box">
+                <h4>Visualization Arsenal</h4>
+                <table>
+                    <tr><th>Visualization</th><th>Best For</th><th>Example Use</th></tr>
+                    <tr><td>Time Series Line</td><td>Showing trends over time</td><td>Hourly BGP updates with anomaly threshold</td></tr>
+                    <tr><td>Bar Chart</td><td>Comparing discrete values</td><td>Period comparison (baseline vs attack)</td></tr>
+                    <tr><td>Heatmap</td><td>Spotting patterns in 2D data</td><td>Hour-by-day traffic patterns</td></tr>
+                    <tr><td>Overlay Comparison</td><td>Direct A/B comparison</td><td>Jan 10 vs Jan 11 hourly patterns</td></tr>
+                </table>
+            </div>
+
+            <div class="chart-section">
+                <h4>Heatmap: Identifying Anomalous Patterns</h4>
+                <p style="color: #8b949e; margin-bottom: 15px;">Each cell represents one hour. Darker red = more BGP updates. Scan horizontally to see daily patterns, vertically to compare same hour across days.</p>
+
+                <div class="heatmap-demo">
+                    <div class="heatmap-cell heatmap-header">Date</div>
+                    <div class="heatmap-cell heatmap-header">00</div>
+                    <div class="heatmap-cell heatmap-header">02</div>
+                    <div class="heatmap-cell heatmap-header">04</div>
+                    <div class="heatmap-cell heatmap-header">06</div>
+                    <div class="heatmap-cell heatmap-header">08</div>
+                    <div class="heatmap-cell heatmap-header">10</div>
+                    <div class="heatmap-cell heatmap-header">12</div>
+                    <div class="heatmap-cell heatmap-header">14</div>
+                    <div class="heatmap-cell heatmap-header">16</div>
+                    <div class="heatmap-cell heatmap-header">18</div>
+                    <div class="heatmap-cell heatmap-header">20</div>
+                    <div class="heatmap-cell heatmap-header">22</div>
+
+                    <div class="heatmap-cell heatmap-label">Jan 1-4</div>
+                    <div class="heatmap-cell heat-low">2.4k</div>
+                    <div class="heatmap-cell heat-low">2.5k</div>
+                    <div class="heatmap-cell heat-low">1.8k</div>
+                    <div class="heatmap-cell heat-low">2.6k</div>
+                    <div class="heatmap-cell heat-med">2.8k</div>
+                    <div class="heatmap-cell heat-med">2.8k</div>
+                    <div class="heatmap-cell heat-med">2.8k</div>
+                    <div class="heatmap-cell heat-low">2.6k</div>
+                    <div class="heatmap-cell heat-med">3.1k</div>
+                    <div class="heatmap-cell heat-med">3.3k</div>
+                    <div class="heatmap-cell heat-med">2.9k</div>
+                    <div class="heatmap-cell heat-low">2.4k</div>
+
+                    <div class="heatmap-cell heatmap-label">Jan 5</div>
+                    <div class="heatmap-cell heat-high">5.1k</div>
+                    <div class="heatmap-cell heat-low">2.4k</div>
+                    <div class="heatmap-cell heat-med">3.8k</div>
+                    <div class="heatmap-cell heat-med">4.1k</div>
+                    <div class="heatmap-cell heat-low">2.7k</div>
+                    <div class="heatmap-cell heat-med">2.8k</div>
+                    <div class="heatmap-cell heat-med">2.9k</div>
+                    <div class="heatmap-cell heat-med">3.2k</div>
+                    <div class="heatmap-cell heat-low">1.9k</div>
+                    <div class="heatmap-cell heat-high">4.7k</div>
+                    <div class="heatmap-cell heat-med">4.1k</div>
+                    <div class="heatmap-cell heat-critical">8.4k</div>
+
+                    <div class="heatmap-cell heatmap-label">Jan 6</div>
+                    <div class="heatmap-cell heat-high">5.5k</div>
+                    <div class="heatmap-cell heat-critical">7.2k</div>
+                    <div class="heatmap-cell heat-med">3.8k</div>
+                    <div class="heatmap-cell heat-high">4.8k</div>
+                    <div class="heatmap-cell heat-high">4.5k</div>
+                    <div class="heatmap-cell heat-high">4.9k</div>
+                    <div class="heatmap-cell heat-low">2.7k</div>
+                    <div class="heatmap-cell heat-med">4.4k</div>
+                    <div class="heatmap-cell heat-high">4.5k</div>
+                    <div class="heatmap-cell heat-high">4.9k</div>
+                    <div class="heatmap-cell heat-high">4.9k</div>
+                    <div class="heatmap-cell heat-high">5.4k</div>
+
+                    <div class="heatmap-cell heatmap-label">Jan 9</div>
+                    <div class="heatmap-cell heat-med">3.8k</div>
+                    <div class="heatmap-cell heat-med">3.8k</div>
+                    <div class="heatmap-cell heat-low">2.5k</div>
+                    <div class="heatmap-cell heat-low">2.2k</div>
+                    <div class="heatmap-cell heat-critical" style="background:#ff0000;">10.2k</div>
+                    <div class="heatmap-cell heat-low">0</div>
+                    <div class="heatmap-cell heat-med">4.0k</div>
+                    <div class="heatmap-cell heat-med">3.8k</div>
+                    <div class="heatmap-cell heat-med">4.0k</div>
+                    <div class="heatmap-cell heat-med">3.3k</div>
+                    <div class="heatmap-cell heat-low">2.3k</div>
+                    <div class="heatmap-cell heat-low">2.4k</div>
+
+                    <div class="heatmap-cell heatmap-label">Jan 11</div>
+                    <div class="heatmap-cell heat-critical">7.4k</div>
+                    <div class="heatmap-cell heat-low">2.4k</div>
+                    <div class="heatmap-cell heat-low">2.6k</div>
+                    <div class="heatmap-cell heat-med">3.9k</div>
+                    <div class="heatmap-cell heat-low">2.1k</div>
+                    <div class="heatmap-cell heat-low">2.6k</div>
+                    <div class="heatmap-cell heat-low">1.3k</div>
+                    <div class="heatmap-cell heat-low">2.0k</div>
+                    <div class="heatmap-cell heat-low">2.2k</div>
+                    <div class="heatmap-cell heat-low">2.6k</div>
+                    <div class="heatmap-cell heat-low">1.7k</div>
+                    <div class="heatmap-cell heat-low">2.0k</div>
+
+                    <div class="heatmap-cell heatmap-label">Jan 12</div>
+                    <div class="heatmap-cell heat-low">1.1k</div>
+                    <div class="heatmap-cell heat-med">3.1k</div>
+                    <div class="heatmap-cell heat-low">1.4k</div>
+                    <div class="heatmap-cell heat-low">2.1k</div>
+                    <div class="heatmap-cell heat-med">3.6k</div>
+                    <div class="heatmap-cell heat-med">3.4k</div>
+                    <div class="heatmap-cell heat-low">2.8k</div>
+                    <div class="heatmap-cell heat-low">2.5k</div>
+                    <div class="heatmap-cell heat-low">2.1k</div>
+                    <div class="heatmap-cell heat-low">1.6k</div>
+                    <div class="heatmap-cell heat-low">1.6k</div>
+                    <div class="heatmap-cell heat-high">5.1k</div>
+                </div>
+
+                <div class="chart-explanation">
+                    <strong>Key Observations:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li><strong>Jan 5, 23:00 (8.4k):</strong> First major anomaly - possible early attack detection</li>
+                        <li><strong>Jan 6, 02:00 (7.2k):</strong> Sustained elevated activity</li>
+                        <li><strong>Jan 9, 08:00 (10.2k):</strong> PEAK ANOMALY - highest Z-Score (5.43)</li>
+                        <li><strong>Jan 11, 00:00 (7.4k):</strong> Patch deployment spike (+394% vs previous day)</li>
+                        <li><strong>Jan 12:</strong> Return to baseline (mostly low/medium values)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="concept-box success">
+                <h4>Annotation Best Practices</h4>
+                <ul>
+                    <li>Mark key events directly on charts (breach date, patch deployment)</li>
+                    <li>Use color-coded regions for different periods (baseline, attack, recovery)</li>
+                    <li>Include threshold lines for reference</li>
+                    <li>Add callout labels for peak anomalies</li>
+                    <li>Provide "how to read" explanations for non-technical audiences</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- MODULE 5: Correlation & Attribution -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">5</div>
+                <div class="module-title">
+                    <h2>Correlation & OSINT Verification</h2>
+                    <span class="duration">Building the Evidence Chain</span>
+                </div>
+            </div>
+
+            <div class="learning-objectives">
+                <h3>Learning Objectives</h3>
+                <ul>
+                    <li>Cross-reference BGP findings with external intelligence sources</li>
+                    <li>Understand correlation vs. causation in forensic analysis</li>
+                    <li>Use OSINT to strengthen investigation conclusions</li>
+                    <li>Document findings for legal/compliance purposes</li>
+                </ul>
+            </div>
+
+            <div class="concept-box warning">
+                <h4>Correlation ≠ Causation</h4>
+                <p>BGP anomalies show SOMETHING happened - but not necessarily WHAT. We must corroborate with external sources:</p>
+            </div>
+
+            <table>
+                <tr><th>BGP Finding</th><th>Corroborating Source</th><th>Confirmation</th></tr>
+                <tr>
+                    <td>Anomalies begin Jan 5</td>
+                    <td>BreachForums post date</td>
+                    <td>Data published Jan 7 (2 day lag expected)</td>
+                </tr>
+                <tr>
+                    <td>Peak anomaly Jan 9</td>
+                    <td>Social media reports</td>
+                    <td>Mass password reset complaints peak Jan 9</td>
+                </tr>
+                <tr>
+                    <td>+394% spike Jan 11 00:00</td>
+                    <td>Have I Been Pwned</td>
+                    <td>HIBP added breach Jan 11, 16:59 UTC</td>
+                </tr>
+                <tr>
+                    <td>Traffic normalizes Jan 12</td>
+                    <td>BleepingComputer</td>
+                    <td>Meta confirmed fix deployed</td>
+                </tr>
+            </table>
+
+            <div class="concept-box">
+                <h4>OSINT Sources for Verification</h4>
+                <div class="definition-grid">
+                    <div class="definition-card">
+                        <h5>Have I Been Pwned</h5>
+                        <p>Breach notification database. Check if target appears, breach date, affected records count.</p>
+                    </div>
+                    <div class="definition-card">
+                        <h5>Certificate Transparency</h5>
+                        <p>SSL certificate logs (crt.sh). Look for phishing domains registered around incident time.</p>
+                    </div>
+                    <div class="definition-card">
+                        <h5>Security News</h5>
+                        <p>BleepingComputer, SecurityWeek, etc. for official statements and timeline confirmation.</p>
+                    </div>
+                    <div class="definition-card">
+                        <h5>Social Media</h5>
+                        <p>Twitter/Reddit for user complaints. Mass password reset reports = secondary attack indicator.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h4>Investigation Exercise</h4>
+                <p>Practice correlating data sources:</p>
+                <ol>
+                    <li>Visit haveibeenpwned.com and search for "instagram"</li>
+                    <li>Note the breach date and number of affected accounts</li>
+                    <li>Search crt.sh for "instagram" certificates issued in January 2026</li>
+                    <li>Look for patterns (phishing domains registered during attack window)</li>
+                    <li>Document how these sources corroborate the BGP anomalies</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- MODULE 6: Case Study Analysis -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">6</div>
+                <div class="module-title">
+                    <h2>Complete Case Study: Instagram Breach</h2>
+                    <span class="duration">Putting It All Together</span>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <h4>The Complete Picture: 13 Days of BGP Activity</h4>
+                <div class="chart-container" style="height: 350px;">
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="chart-explanation">
+                    <strong>Timeline:</strong> Green region = Baseline (Jan 1-4) | Red region = Attack period (Jan 5-11) | Blue region = Post-patch (Jan 12+)<br>
+                    <strong>Key markers:</strong> Orange line = Data published | Pink line = Peak anomaly (Z=5.43) | Purple line = Patch deployed
+                </div>
+            </div>
+
+            <div class="two-column">
+                <div class="concept-box">
+                    <h4>Investigation Summary</h4>
+                    <table>
+                        <tr><td>Target ASN</td><td>AS32934 (Meta Platforms)</td></tr>
+                        <tr><td>Investigation Period</td><td>Jan 1-13, 2026</td></tr>
+                        <tr><td>Total Records</td><td>862,578 BGP updates</td></tr>
+                        <tr><td>Data Points</td><td>288 hours analyzed</td></tr>
+                        <tr><td>Anomalies Detected</td><td>11 statistically significant</td></tr>
+                        <tr><td>Peak Z-Score</td><td>5.43 (virtually impossible naturally)</td></tr>
+                    </table>
+                </div>
+                <div class="concept-box">
+                    <h4>Key Findings</h4>
+                    <ul>
+                        <li><strong>+30.2%</strong> sustained traffic increase during attack period</li>
+                        <li><strong>+394.7%</strong> spike at patch deployment (Jan 11 00:00)</li>
+                        <li>Clear <strong>before/during/after</strong> pattern confirms timeline</li>
+                        <li>Traffic normalized within <strong>24 hours</strong> of patch</li>
+                        <li>No BGP hijacking detected (controlled response)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="concept-box success">
+                <h4>Conclusions</h4>
+                <ol>
+                    <li><strong>The incident was real</strong> - Sustained routing anomalies confirm significant infrastructure activity</li>
+                    <li><strong>The timeline is accurate</strong> - BGP data correlates with reported dates</li>
+                    <li><strong>The response was substantial</strong> - +394% spike indicates major scaling event</li>
+                    <li><strong>Recovery occurred</strong> - Traffic normalized within 24 hours of patch deployment</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- MODULE 7: Report Writing -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">7</div>
+                <div class="module-title">
+                    <h2>Professional Report Writing</h2>
+                    <span class="duration">Communicating Findings</span>
+                </div>
+            </div>
+
+            <div class="concept-box">
+                <h4>Report Structure</h4>
+                <ol>
+                    <li><strong>Executive Summary</strong> - Key findings in 3-4 bullet points</li>
+                    <li><strong>Background</strong> - Incident context, what triggered investigation</li>
+                    <li><strong>Methodology</strong> - Data sources, collection methods, analysis techniques</li>
+                    <li><strong>Findings</strong> - Detailed results with visualizations</li>
+                    <li><strong>Corroboration</strong> - OSINT verification, confidence levels</li>
+                    <li><strong>Limitations</strong> - What we couldn't determine, caveats</li>
+                    <li><strong>Conclusions</strong> - Summary and implications</li>
+                    <li><strong>Appendices</strong> - Technical glossary, raw data references</li>
+                </ol>
+            </div>
+
+            <div class="concept-box warning">
+                <h4>Common Mistakes to Avoid</h4>
+                <ul>
+                    <li>Claiming to observe the attack directly (we see response, not attack)</li>
+                    <li>Overstating confidence without corroboration</li>
+                    <li>Using jargon without definitions</li>
+                    <li>Presenting correlation as causation</li>
+                    <li>Omitting methodology limitations</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Final Assessment -->
+        <div class="module">
+            <div class="module-header">
+                <div class="module-number">!</div>
+                <div class="module-title">
+                    <h2>Final Assessment</h2>
+                    <span class="duration">Test Your Knowledge</span>
+                </div>
+            </div>
+
+            <div class="quiz-box">
+                <h4>Comprehensive Quiz</h4>
+
+                <div class="quiz-question">
+                    <p>Q1: A Z-Score of 5.43 indicates:</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option">A) Normal network variation</div>
+                        <div class="quiz-option">B) Slightly elevated activity</div>
+                        <div class="quiz-option">C) An event that occurs <0.00001% of the time normally</div>
+                        <div class="quiz-option">D) A measurement error</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question">
+                    <p>Q2: Why is a baseline period important in BGP forensics?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option">A) To establish what "normal" looks like for comparison</div>
+                        <div class="quiz-option">B) It's not important - only attack data matters</div>
+                        <div class="quiz-option">C) To inflate the statistics</div>
+                        <div class="quiz-option">D) Regulatory requirement only</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question">
+                    <p>Q3: In the Instagram case, the +394% spike on Jan 11 correlated with:</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option">A) The initial attack beginning</div>
+                        <div class="quiz-option">B) Meta's patch deployment</div>
+                        <div class="quiz-option">C) Data being posted to BreachForums</div>
+                        <div class="quiz-option">D) User password resets</div>
+                    </div>
+                </div>
+
+                <div class="quiz-question">
+                    <p>Q4: Which OSINT source confirmed 6.2 million email addresses were affected?</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option">A) Certificate Transparency logs</div>
+                        <div class="quiz-option">B) RIPE RIS</div>
+                        <div class="quiz-option">C) Have I Been Pwned</div>
+                        <div class="quiz-option">D) BGP Update data</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h4>Capstone Project</h4>
+                <p>Apply what you've learned to investigate another ASN:</p>
+                <ol>
+                    <li>Choose a major ASN (Google AS15169, Amazon AS16509, Cloudflare AS13335)</li>
+                    <li>Collect 7 days of hourly BGP data from RIPE RIS</li>
+                    <li>Calculate baseline statistics (mean, std dev, threshold)</li>
+                    <li>Identify any anomalies using Z-Score analysis</li>
+                    <li>Create visualizations (time series, heatmap)</li>
+                    <li>Research any public incidents during your investigation period</li>
+                    <li>Write a 1-page forensic summary of your findings</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>BGP Network Forensics Masterclass</strong></p>
+            <p>Case Study: Instagram Data Breach Investigation (January 2026)</p>
+            <p style="margin-top: 10px; color: #5a6a7a;">Educational material for network forensics training. Data sourced from public RIPE RIS records.</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for Z-Score chart
+        const hourlyData = {
+            "2026-01-01": [3375,2880,3389,3295,2046,3678,3072,3998,3805,4467,3518,2641,4145,4150,2439,2869,2590,3778,4286,4472,4834,2855,2067,2072],
+            "2026-01-05": [5088,3950,2432,4083,3835,2448,4133,1885,2704,2245,2841,2626,2880,2547,3235,3249,1930,5902,4665,3387,4087,4464,2851,8354],
+            "2026-01-06": [5508,5581,7190,5862,3771,4601,4800,6120,4516,3477,4883,3102,2698,3241,4392,2917,4497,3101,4903,2998,4900,4776,2918,5448],
+            "2026-01-09": [3810,1791,3835,1160,2479,3068,2157,2429,10228,2231,0,3354,3953,2548,3816,3169,4009,1453,3270,2970,2296,1312,2359,1292],
+            "2026-01-11": [7400,8103,2424,1210,2647,7343,3938,2958,2066,2330,2593,2283,1328,3114,2001,2143,2183,1697,2633,1612,1674,2177,2000,1333],
+            "2026-01-12": [1064,2598,3132,2202,1356,2892,2125,2755,3627,1185,3399,1398,2769,2713,2460,2256,2066,2810,1584,2828,1565,3501,5108,2494]
+        };
+
+        // Build data for charts
+        const allData = {
+            "2026-01-01": [3375,2880,3389,3295,2046,3678,3072,3998,3805,4467,3518,2641,4145,4150,2439,2869,2590,3778,4286,4472,4834,2855,2067,2072],
+            "2026-01-02": [2404,1111,2060,1182,777,1220,1502,2270,1598,1847,2678,1683,2979,3946,3036,1637,1541,2245,1262,2179,2573,2427,2200,1354],
+            "2026-01-03": [1307,1552,2475,790,785,2735,2807,1711,930,1605,2385,2939,1664,3581,3431,2052,2471,2089,4762,2056,1953,1904,2735,1254],
+            "2026-01-04": [2469,3087,2025,1437,1699,1482,2664,2369,3016,3828,2748,2018,2446,1814,2329,2018,3786,1711,2847,2806,2269,3452,2687,3839],
+            "2026-01-05": [5088,3950,2432,4083,3835,2448,4133,1885,2704,2245,2841,2626,2880,2547,3235,3249,1930,5902,4665,3387,4087,4464,2851,8354],
+            "2026-01-06": [5508,5581,7190,5862,3771,4601,4800,6120,4516,3477,4883,3102,2698,3241,4392,2917,4497,3101,4903,2998,4900,4776,2918,5448],
+            "2026-01-07": [4013,4632,4708,4341,2503,4226,3519,3594,3533,1976,2697,6364,7182,3508,3938,2554,3468,2709,3560,2186,2731,1941,2902,2972],
+            "2026-01-08": [3249,2783,1912,2970,2214,2351,3837,1973,1898,4428,2903,4831,4567,3881,4044,4463,2469,2552,3463,1683,1906,3597,1696,2979],
+            "2026-01-09": [3810,1791,3835,1160,2479,3068,2157,2429,10228,2231,0,3354,3953,2548,3816,3169,4009,1453,3270,2970,2296,1312,2359,1292],
+            "2026-01-10": [1496,3567,3431,1427,2307,2864,1414,2254,3045,3076,3058,2050,2548,2292,4412,3548,2316,1690,2042,2747,2929,2396,2808,1255],
+            "2026-01-11": [7400,8103,2424,1210,2647,7343,3938,2958,2066,2330,2593,2283,1328,3114,2001,2143,2183,1697,2633,1612,1674,2177,2000,1333],
+            "2026-01-12": [1064,2598,3132,2202,1356,2892,2125,2755,3627,1185,3399,1398,2769,2713,2460,2256,2066,2810,1584,2828,1565,3501,5108,2494]
+        };
+
+        const dates = Object.keys(allData).sort();
+        const labels = [];
+        const values = [];
+
+        dates.forEach(date => {
+            allData[date].forEach((val, h) => {
+                labels.push(`${date.slice(5)} ${h.toString().padStart(2,'0')}:00`);
+                values.push(val);
+            });
+        });
+
+        const validValues = values.filter(v => v > 0);
+        const mean = validValues.reduce((a,b) => a+b, 0) / validValues.length;
+        const std = Math.sqrt(validValues.map(v => Math.pow(v-mean,2)).reduce((a,b) => a+b, 0) / validValues.length);
+        const threshold = mean + 2 * std;
+
+        // Z-Score Chart
+        const zScores = values.map(v => v > 0 ? (v - mean) / std : 0);
+        const zColors = zScores.map(z => z > 3 ? '#ff0066' : z > 2 ? '#ff4444' : z > 1 ? '#ffaa00' : '#00aa44');
+
+        new Chart(document.getElementById('zScoreChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: zScores,
+                    backgroundColor: zColors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        ticks: { color: '#7a8a9a', maxTicksLimit: 12, callback: function(val) {
+                            return this.getLabelForValue(val).split(' ')[0];
+                        }},
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: '#7a8a9a' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+
+        // Main Chart with annotations
+        const jan7Index = labels.findIndex(l => l.startsWith('01-07 00'));
+        const jan9PeakIndex = labels.findIndex(l => l === '01-09 08:00');
+        const jan11Index = labels.findIndex(l => l.startsWith('01-11 00'));
+
+        new Chart(document.getElementById('mainChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'BGP Updates',
+                    data: values,
+                    borderColor: '#00d4ff',
+                    backgroundColor: 'rgba(0,212,255,0.1)',
+                    fill: true,
+                    tension: 0.1,
+                    pointRadius: 0,
+                    borderWidth: 1.5
+                }, {
+                    label: 'Threshold',
+                    data: Array(values.length).fill(threshold),
+                    borderColor: '#ff4444',
+                    borderDash: [5,5],
+                    borderWidth: 1.5,
+                    pointRadius: 0,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    annotation: {
+                        annotations: {
+                            baselineBox: { type: 'box', xMin: 0, xMax: 96, backgroundColor: 'rgba(0,255,136,0.08)', borderWidth: 0 },
+                            attackBox: { type: 'box', xMin: 96, xMax: 264, backgroundColor: 'rgba(255,68,68,0.08)', borderWidth: 0 },
+                            postBox: { type: 'box', xMin: 264, xMax: 288, backgroundColor: 'rgba(0,170,255,0.08)', borderWidth: 0 },
+                            breachLine: {
+                                type: 'line', xMin: jan7Index, xMax: jan7Index,
+                                borderColor: '#ff9500', borderWidth: 2, borderDash: [6, 4],
+                                label: { display: true, content: 'Data Published', position: 'start', backgroundColor: '#ff9500', color: '#fff', font: { size: 9 } }
+                            },
+                            peakLine: {
+                                type: 'line', xMin: jan9PeakIndex, xMax: jan9PeakIndex,
+                                borderColor: '#ff0066', borderWidth: 2,
+                                label: { display: true, content: 'Peak Z=5.43', position: 'start', backgroundColor: '#ff0066', color: '#fff', font: { size: 9 } }
+                            },
+                            patchLine: {
+                                type: 'line', xMin: jan11Index, xMax: jan11Index,
+                                borderColor: '#aa44ff', borderWidth: 2, borderDash: [6, 4],
+                                label: { display: true, content: 'Patch Deployed', position: 'start', backgroundColor: '#aa44ff', color: '#fff', font: { size: 9 } }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#7a8a9a', maxTicksLimit: 13, callback: function(val) {
+                            return this.getLabelForValue(val).split(' ')[0];
+                        }},
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        ticks: { color: '#7a8a9a' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

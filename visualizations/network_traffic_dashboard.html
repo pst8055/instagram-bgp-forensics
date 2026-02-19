@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS32934 Network Traffic Analysis - Instagram Breach Investigation</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0e14 0%, #0d1420 50%, #0a0e14 100%);
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #00d4ff;
+            background: linear-gradient(180deg, rgba(0,212,255,0.1) 0%, transparent 100%);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            color: #00d4ff;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #7a8a9a;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .header .meta {
+            color: #4a5a6a;
+            font-size: 0.9em;
+        }
+
+        .classification {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff4444, #ff6666);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 15px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.4);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(255, 68, 68, 0.8); }
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: rgba(13, 20, 32, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #1e2d3d;
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+        }
+
+        .panel h2 {
+            color: #00d4ff;
+            font-size: 1em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #1e2d3d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel h2::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #00d4ff;
+            border-radius: 2px;
+        }
+
+        .full-width { grid-column: span 4; }
+        .three-quarter { grid-column: span 3; }
+        .half-width { grid-column: span 2; }
+        .quarter-width { grid-column: span 1; }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .chart-container.large {
+            height: 400px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .metric-card.cyan { border-color: #00d4ff; }
+        .metric-card.green { border-color: #00ff88; }
+        .metric-card.red { border-color: #ff4444; }
+        .metric-card.orange { border-color: #ff9500; }
+        .metric-card.pink { border-color: #ff0066; }
+        .metric-card.purple { border-color: #aa44ff; }
+
+        .metric-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .metric-card.cyan .metric-value { color: #00d4ff; }
+        .metric-card.green .metric-value { color: #00ff88; }
+        .metric-card.red .metric-value { color: #ff4444; }
+        .metric-card.orange .metric-value { color: #ff9500; }
+        .metric-card.pink .metric-value { color: #ff0066; }
+        .metric-card.purple .metric-value { color: #aa44ff; }
+
+        .metric-label {
+            font-size: 0.75em;
+            color: #7a8a9a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            padding: 40px 20px;
+            overflow-x: auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 4px;
+            background: linear-gradient(90deg, #00ff88, #ffaa00, #ff4444, #aa44ff, #00aaff);
+            border-radius: 2px;
+        }
+
+        .timeline-event {
+            text-align: center;
+            z-index: 1;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .timeline-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7em;
+            border: 3px solid white;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .timeline-label {
+            font-size: 0.8em;
+            color: #ccc;
+            line-height: 1.4;
+        }
+
+        .timeline-label strong {
+            display: block;
+            color: white;
+            margin-bottom: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #1e2d3d;
+        }
+
+        th {
+            color: #00d4ff;
+            font-weight: 600;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .z-critical { color: #ff0066; font-weight: bold; }
+        .z-high { color: #ff4444; }
+        .z-medium { color: #ffaa00; }
+
+        .heatmap-container {
+            overflow-x: auto;
+        }
+
+        .heatmap {
+            display: grid;
+            grid-template-columns: 80px repeat(24, 1fr);
+            gap: 2px;
+            font-size: 0.7em;
+        }
+
+        .heatmap-cell {
+            padding: 8px 4px;
+            text-align: center;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .heatmap-header {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .heatmap-label {
+            background: rgba(0, 0, 0, 0.3);
+            color: #7a8a9a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heat-0 { background: #1a1a2e; color: #4a5a6a; }
+        .heat-1 { background: #2d1f1f; color: #888; }
+        .heat-2 { background: #4a2020; color: #aaa; }
+        .heat-3 { background: #6b2020; color: #ccc; }
+        .heat-4 { background: #8b2020; color: #fff; }
+        .heat-5 { background: #aa3030; color: #fff; font-weight: bold; }
+        .heat-6 { background: #cc4040; color: #fff; font-weight: bold; box-shadow: 0 0 10px #ff4444; }
+
+        .stats-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 3px solid #00d4ff;
+        }
+
+        .stats-section h3 {
+            color: #00d4ff;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stats-row:last-child {
+            border-bottom: none;
+        }
+
+        .stats-label {
+            color: #7a8a9a;
+        }
+
+        .stats-value {
+            color: #e6edf3;
+            font-weight: 500;
+        }
+
+        .stats-value.highlight {
+            color: #ff4444;
+        }
+
+        .comparison-bar {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            gap: 10px;
+        }
+
+        .comparison-label {
+            width: 100px;
+            font-size: 0.85em;
+            color: #7a8a9a;
+        }
+
+        .comparison-track {
+            flex: 1;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comparison-fill {
+            height: 100%;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            transition: width 1s ease;
+        }
+
+        .comparison-fill.baseline { background: linear-gradient(90deg, #00aa44, #00ff88); }
+        .comparison-fill.attack { background: linear-gradient(90deg, #cc3333, #ff4444); }
+        .comparison-fill.post { background: linear-gradient(90deg, #0088cc, #00aaff); }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #1e2d3d;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            color: #7a8a9a;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #4a5a6a;
+            margin-top: 30px;
+            border-top: 1px solid #1e2d3d;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .full-width, .three-quarter { grid-column: span 2; }
+            .half-width { grid-column: span 2; }
+            .quarter-width { grid-column: span 1; }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .full-width, .three-quarter, .half-width, .quarter-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AS32934 (META/INSTAGRAM) BGP TRAFFIC ANALYSIS</h1>
+        <p class="subtitle">Forensic Investigation: Instagram Data Breach - January 2026</p>
+        <p class="meta">Data Source: RIPE RIS | Period: Jan 1-13, 2026 | Total Records: 862,578</p>
+        <div class="classification">CONFIRMED ATTACK</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Attack Timeline -->
+        <div class="panel full-width">
+            <h2>ATTACK TIMELINE</h2>
+            <div class="timeline">
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #ff6b6b; color: white;">2024</div>
+                    <div class="timeline-label"><strong>Late 2024</strong>API Scraping<br>Campaign Begins</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #ff9f43; color: white;">Jan 7</div>
+                    <div class="timeline-label"><strong>Jan 7, 2026</strong>Data Posted to<br>BreachForums</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #feca57; color: #333;">Jan 8</div>
+                    <div class="timeline-label"><strong>Jan 8, 2026</strong>Password Reset<br>Flood Begins</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #ff4444; color: white;">Jan 9</div>
+                    <div class="timeline-label"><strong>Jan 9, 2026</strong>Peak Anomaly<br>Z=5.43 Detected</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #aa44ff; color: white;">Jan 11</div>
+                    <div class="timeline-label"><strong>Jan 11, 2026</strong>Meta Patches<br>+394% BGP Spike</div>
+                </div>
+                <div class="timeline-event">
+                    <div class="timeline-dot" style="background: #00aaff; color: white;">Jan 12</div>
+                    <div class="timeline-label"><strong>Jan 12, 2026</strong>Traffic Returns<br>to Baseline</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Traffic Chart -->
+        <div class="panel three-quarter">
+            <h2>HOURLY BGP UPDATE STREAM</h2>
+            <div class="chart-container large">
+                <canvas id="mainTrafficChart"></canvas>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background: #00d4ff;"></div>BGP Announcements</div>
+                <div class="legend-item"><div class="legend-color" style="background: #ff9500;"></div>24h Rolling Average</div>
+                <div class="legend-item"><div class="legend-color" style="background: #ff3366;"></div>Anomaly Threshold (+2σ)</div>
+                <div class="legend-item"><div class="legend-color" style="background: rgba(255,68,68,0.2);"></div>Attack Period</div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="panel quarter-width">
+            <h2>KEY METRICS</h2>
+            <div class="metrics-grid">
+                <div class="metric-card cyan">
+                    <span class="metric-value">862,578</span>
+                    <span class="metric-label">Total Updates</span>
+                </div>
+                <div class="metric-card green">
+                    <span class="metric-value">2,944</span>
+                    <span class="metric-label">Mean/Hour</span>
+                </div>
+                <div class="metric-card red">
+                    <span class="metric-value">10,228</span>
+                    <span class="metric-label">Peak Value</span>
+                </div>
+                <div class="metric-card orange">
+                    <span class="metric-value">11</span>
+                    <span class="metric-label">Anomalies</span>
+                </div>
+                <div class="metric-card pink">
+                    <span class="metric-value">5.43</span>
+                    <span class="metric-label">Max Z-Score</span>
+                </div>
+                <div class="metric-card purple">
+                    <span class="metric-value">+30.2%</span>
+                    <span class="metric-label">Attack Increase</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Z-Score Analysis -->
+        <div class="panel three-quarter">
+            <h2>ANOMALY DETECTION (Z-SCORE ANALYSIS)</h2>
+            <div class="chart-container">
+                <canvas id="zScoreChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Anomaly Table -->
+        <div class="panel quarter-width">
+            <h2>DETECTED ANOMALIES</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time (UTC)</th>
+                        <th>Updates</th>
+                        <th>Z-Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>01-09 08:00</td><td>10,228</td><td class="z-critical">5.43</td></tr>
+                    <tr><td>01-05 23:00</td><td>8,354</td><td class="z-critical">4.03</td></tr>
+                    <tr><td>01-11 01:00</td><td>8,103</td><td class="z-critical">3.84</td></tr>
+                    <tr><td>01-11 00:00</td><td>7,400</td><td class="z-critical">3.32</td></tr>
+                    <tr><td>01-11 05:00</td><td>7,343</td><td class="z-critical">3.28</td></tr>
+                    <tr><td>01-06 02:00</td><td>7,190</td><td class="z-high">3.16</td></tr>
+                    <tr><td>01-07 12:00</td><td>7,182</td><td class="z-high">3.16</td></tr>
+                    <tr><td>01-07 11:00</td><td>6,364</td><td class="z-high">2.55</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="panel full-width">
+            <h2>HOURLY TRAFFIC HEATMAP</h2>
+            <div class="heatmap-container">
+                <div class="heatmap" id="heatmapGrid"></div>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color heat-0"></div>&lt;1,500</div>
+                <div class="legend-item"><div class="legend-color heat-1"></div>1,500-2,500</div>
+                <div class="legend-item"><div class="legend-color heat-2"></div>2,500-3,500</div>
+                <div class="legend-item"><div class="legend-color heat-3"></div>3,500-4,500</div>
+                <div class="legend-item"><div class="legend-color heat-4"></div>4,500-5,500</div>
+                <div class="legend-item"><div class="legend-color heat-5"></div>5,500-6,500</div>
+                <div class="legend-item"><div class="legend-color heat-6"></div>&gt;6,500 (Critical)</div>
+            </div>
+        </div>
+
+        <!-- Period Comparison -->
+        <div class="panel half-width">
+            <h2>TRAFFIC BY PERIOD</h2>
+            <div class="chart-container">
+                <canvas id="periodChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="panel half-width">
+            <h2>STATISTICAL ANALYSIS</h2>
+            <div class="stats-section">
+                <h3>Baseline Statistics</h3>
+                <div class="stats-row">
+                    <span class="stats-label">Mean Traffic</span>
+                    <span class="stats-value">2,944/hr</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Standard Deviation</span>
+                    <span class="stats-value">1,342</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Median Traffic</span>
+                    <span class="stats-value">2,725/hr</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Anomaly Threshold (μ+2σ)</span>
+                    <span class="stats-value highlight">5,628</span>
+                </div>
+            </div>
+            <div class="stats-section">
+                <h3>Attack Impact</h3>
+                <div class="stats-row">
+                    <span class="stats-label">Baseline Mean (Jan 1-4)</span>
+                    <span class="stats-value">2,513/hr</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Attack Mean (Jan 5-11)</span>
+                    <span class="stats-value highlight">3,271/hr</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Traffic Increase</span>
+                    <span class="stats-value highlight">+30.2%</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Post-Patch Mean (Jan 12+)</span>
+                    <span class="stats-value">2,392/hr</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jan 10 vs Jan 11 -->
+        <div class="panel half-width">
+            <h2>CRITICAL COMPARISON: JAN 10 vs JAN 11</h2>
+            <div class="chart-container">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Hourly Distribution -->
+        <div class="panel half-width">
+            <h2>HOURLY TRAFFIC PATTERN</h2>
+            <div class="chart-container">
+                <canvas id="hourlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Key Spike Info -->
+        <div class="panel half-width">
+            <h2>KEY SPIKE: JAN 11 00:00-01:00 UTC</h2>
+            <div class="comparison-bar">
+                <span class="comparison-label">Jan 10 00:00</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill baseline" style="width: 18%;">1,496</div>
+                </div>
+            </div>
+            <div class="comparison-bar">
+                <span class="comparison-label">Jan 11 00:00</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill attack" style="width: 89%;">7,400</div>
+                </div>
+            </div>
+            <div class="comparison-bar">
+                <span class="comparison-label">Jan 11 01:00</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill attack" style="width: 97%;">8,103</div>
+                </div>
+            </div>
+            <div class="comparison-bar">
+                <span class="comparison-label">Jan 12 00:00</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill post" style="width: 13%;">1,064</div>
+                </div>
+            </div>
+            <div class="stats-section" style="margin-top: 20px;">
+                <h3>Spike Analysis</h3>
+                <div class="stats-row">
+                    <span class="stats-label">Spike Magnitude</span>
+                    <span class="stats-value highlight">+394.7%</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Duration</span>
+                    <span class="stats-value">~6 hours sustained</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Correlation</span>
+                    <span class="stats-value">Meta patch deployment</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Period Bars -->
+        <div class="panel half-width">
+            <h2>PERIOD ANALYSIS</h2>
+            <div class="comparison-bar">
+                <span class="comparison-label">Baseline</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill baseline" style="width: 77%;">2,513/hr</div>
+                </div>
+            </div>
+            <div class="comparison-bar">
+                <span class="comparison-label">Attack</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill attack" style="width: 100%;">3,271/hr (+30.2%)</div>
+                </div>
+            </div>
+            <div class="comparison-bar">
+                <span class="comparison-label">Post-Patch</span>
+                <div class="comparison-track">
+                    <div class="comparison-fill post" style="width: 73%;">2,392/hr</div>
+                </div>
+            </div>
+            <div class="stats-section" style="margin-top: 20px;">
+                <h3>Period Totals</h3>
+                <div class="stats-row">
+                    <span class="stats-label">Baseline (Jan 1-4)</span>
+                    <span class="stats-value">241,251 updates</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Attack (Jan 5-11)</span>
+                    <span class="stats-value highlight">549,523 updates</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Post-Patch (Jan 12-13)</span>
+                    <span class="stats-value">71,749 updates</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Generated: January 13, 2026 | Investigation: Instagram Data Breach | Target: AS32934 (Meta Platforms Inc.)</p>
+        <p style="margin-top: 8px;">Data Source: RIPE Routing Information Service (stat.ripe.net) | Classification: CONFIRMED ATTACK</p>
+    </div>
+
+    <script>
+        // Hourly data
+        const hourlyData = {
+            "2026-01-01": {"hours": {"0": 3375, "1": 2880, "2": 3389, "3": 3295, "4": 2046, "5": 3678, "6": 3072, "7": 3998, "8": 3805, "9": 4467, "10": 3518, "11": 2641, "12": 4145, "13": 4150, "14": 2439, "15": 2869, "16": 2590, "17": 3778, "18": 4286, "19": 4472, "20": 4834, "21": 2855, "22": 2067, "23": 2072}},
+            "2026-01-02": {"hours": {"0": 2404, "1": 1111, "2": 2060, "3": 1182, "4": 777, "5": 1220, "6": 1502, "7": 2270, "8": 1598, "9": 1847, "10": 2678, "11": 1683, "12": 2979, "13": 3946, "14": 3036, "15": 1637, "16": 1541, "17": 2245, "18": 1262, "19": 2179, "20": 2573, "21": 2427, "22": 2200, "23": 1354}},
+            "2026-01-03": {"hours": {"0": 1307, "1": 1552, "2": 2475, "3": 790, "4": 785, "5": 2735, "6": 2807, "7": 1711, "8": 930, "9": 1605, "10": 2385, "11": 2939, "12": 1664, "13": 3581, "14": 3431, "15": 2052, "16": 2471, "17": 2089, "18": 4762, "19": 2056, "20": 1953, "21": 1904, "22": 2735, "23": 1254}},
+            "2026-01-04": {"hours": {"0": 2469, "1": 3087, "2": 2025, "3": 1437, "4": 1699, "5": 1482, "6": 2664, "7": 2369, "8": 3016, "9": 3828, "10": 2748, "11": 2018, "12": 2446, "13": 1814, "14": 2329, "15": 2018, "16": 3786, "17": 1711, "18": 2847, "19": 2806, "20": 2269, "21": 3452, "22": 2687, "23": 3839}},
+            "2026-01-05": {"hours": {"0": 5088, "1": 3950, "2": 2432, "3": 4083, "4": 3835, "5": 2448, "6": 4133, "7": 1885, "8": 2704, "9": 2245, "10": 2841, "11": 2626, "12": 2880, "13": 2547, "14": 3235, "15": 3249, "16": 1930, "17": 5902, "18": 4665, "19": 3387, "20": 4087, "21": 4464, "22": 2851, "23": 8354}},
+            "2026-01-06": {"hours": {"0": 5508, "1": 5581, "2": 7190, "3": 5862, "4": 3771, "5": 4601, "6": 4800, "7": 6120, "8": 4516, "9": 3477, "10": 4883, "11": 3102, "12": 2698, "13": 3241, "14": 4392, "15": 2917, "16": 4497, "17": 3101, "18": 4903, "19": 2998, "20": 4900, "21": 4776, "22": 2918, "23": 5448}},
+            "2026-01-07": {"hours": {"0": 4013, "1": 4632, "2": 4708, "3": 4341, "4": 2503, "5": 4226, "6": 3519, "7": 3594, "8": 3533, "9": 1976, "10": 2697, "11": 6364, "12": 7182, "13": 3508, "14": 3938, "15": 2554, "16": 3468, "17": 2709, "18": 3560, "19": 2186, "20": 2731, "21": 1941, "22": 2902, "23": 2972}},
+            "2026-01-08": {"hours": {"0": 3249, "1": 2783, "2": 1912, "3": 2970, "4": 2214, "5": 2351, "6": 3837, "7": 1973, "8": 1898, "9": 4428, "10": 2903, "11": 4831, "12": 4567, "13": 3881, "14": 4044, "15": 4463, "16": 2469, "17": 2552, "18": 3463, "19": 1683, "20": 1906, "21": 3597, "22": 1696, "23": 2979}},
+            "2026-01-09": {"hours": {"0": 3810, "1": 1791, "2": 3835, "3": 1160, "4": 2479, "5": 3068, "6": 2157, "7": 2429, "8": 10228, "9": 2231, "10": 0, "11": 3354, "12": 3953, "13": 2548, "14": 3816, "15": 3169, "16": 4009, "17": 1453, "18": 3270, "19": 2970, "20": 2296, "21": 1312, "22": 2359, "23": 1292}},
+            "2026-01-10": {"hours": {"0": 1496, "1": 3567, "2": 3431, "3": 1427, "4": 2307, "5": 2864, "6": 1414, "7": 2254, "8": 3045, "9": 3076, "10": 3058, "11": 2050, "12": 2548, "13": 2292, "14": 4412, "15": 3548, "16": 2316, "17": 1690, "18": 2042, "19": 2747, "20": 2929, "21": 2396, "22": 2808, "23": 1255}},
+            "2026-01-11": {"hours": {"0": 7400, "1": 8103, "2": 2424, "3": 1210, "4": 2647, "5": 7343, "6": 3938, "7": 2958, "8": 2066, "9": 2330, "10": 2593, "11": 2283, "12": 1328, "13": 3114, "14": 2001, "15": 2143, "16": 2183, "17": 1697, "18": 2633, "19": 1612, "20": 1674, "21": 2177, "22": 2000, "23": 1333}},
+            "2026-01-12": {"hours": {"0": 1064, "1": 2598, "2": 3132, "3": 2202, "4": 1356, "5": 2892, "6": 2125, "7": 2755, "8": 3627, "9": 1185, "10": 3399, "11": 1398, "12": 2769, "13": 2713, "14": 2460, "15": 2256, "16": 2066, "17": 2810, "18": 1584, "19": 2828, "20": 1565, "21": 3501, "22": 5108, "23": 2494}}
+        };
+
+        // Build time series data
+        const labels = [];
+        const values = [];
+        const dates = Object.keys(hourlyData).sort();
+
+        dates.forEach(date => {
+            for (let h = 0; h < 24; h++) {
+                labels.push(`${date} ${h.toString().padStart(2, '0')}:00`);
+                values.push(hourlyData[date].hours[h] || 0);
+            }
+        });
+
+        // Calculate statistics
+        const validValues = values.filter(v => v > 0);
+        const mean = validValues.reduce((a, b) => a + b, 0) / validValues.length;
+        const std = Math.sqrt(validValues.map(v => Math.pow(v - mean, 2)).reduce((a, b) => a + b, 0) / validValues.length);
+        const threshold = mean + 2 * std;
+
+        // Calculate rolling average
+        const rollingAvg = values.map((v, i) => {
+            const start = Math.max(0, i - 23);
+            const window = values.slice(start, i + 1);
+            return window.reduce((a, b) => a + b, 0) / window.length;
+        });
+
+        // Main Traffic Chart
+        new Chart(document.getElementById('mainTrafficChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'BGP Announcements',
+                        data: values,
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        fill: true,
+                        tension: 0.1,
+                        pointRadius: 0,
+                        borderWidth: 1.5
+                    },
+                    {
+                        label: '24h Rolling Average',
+                        data: rollingAvg,
+                        borderColor: '#ff9500',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'Anomaly Threshold',
+                        data: Array(values.length).fill(threshold),
+                        borderColor: '#ff3366',
+                        borderWidth: 1.5,
+                        borderDash: [3, 3],
+                        fill: false,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        ticks: {
+                            color: '#7a8a9a',
+                            maxTicksLimit: 13,
+                            callback: function(val, index) {
+                                const label = this.getLabelForValue(val);
+                                return label.split(' ')[0].slice(5);
+                            }
+                        },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        ticks: { color: '#7a8a9a' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+
+        // Z-Score Chart
+        const zScores = values.map(v => v > 0 ? (v - mean) / std : 0);
+        const zColors = zScores.map(z => z > 3 ? '#ff0066' : z > 2 ? '#ff4444' : z > 1 ? '#ffaa00' : '#00aa44');
+
+        new Chart(document.getElementById('zScoreChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: zScores,
+                    backgroundColor: zColors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        display: true,
+                        ticks: {
+                            color: '#7a8a9a',
+                            maxTicksLimit: 13,
+                            callback: function(val, index) {
+                                const label = this.getLabelForValue(val);
+                                return label.split(' ')[0].slice(5);
+                            }
+                        },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: '#7a8a9a' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+
+        // Period Chart
+        new Chart(document.getElementById('periodChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Baseline\n(Jan 1-4)', 'Attack\n(Jan 5-11)', 'Post-Patch\n(Jan 12+)'],
+                datasets: [{
+                    label: 'Mean Updates/Hour',
+                    data: [2513, 3271, 2392],
+                    backgroundColor: ['#00ff88', '#ff4444', '#00aaff'],
+                    borderWidth: 0,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#7a8a9a' }, grid: { display: false } },
+                    y: { ticks: { color: '#7a8a9a' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+
+        // Jan 10 vs Jan 11 Comparison
+        const jan10 = Object.values(hourlyData["2026-01-10"].hours);
+        const jan11 = Object.values(hourlyData["2026-01-11"].hours);
+
+        new Chart(document.getElementById('comparisonChart'), {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 24}, (_, i) => `${i.toString().padStart(2, '0')}:00`),
+                datasets: [
+                    {
+                        label: 'Jan 10 (Pre-Patch)',
+                        data: jan10,
+                        borderColor: '#00aaff',
+                        backgroundColor: 'rgba(0, 170, 255, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Jan 11 (Patch Day)',
+                        data: jan11,
+                        borderColor: '#ff4444',
+                        backgroundColor: 'rgba(255, 68, 68, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#7a8a9a' }
+                    }
+                },
+                scales: {
+                    x: { ticks: { color: '#7a8a9a', maxTicksLimit: 12 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#7a8a9a' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+
+        // Hourly Distribution
+        const hourlyAvg = Array.from({length: 24}, (_, h) => {
+            const vals = dates.map(d => hourlyData[d].hours[h] || 0).filter(v => v > 0);
+            return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        });
+        const hourlyMax = Array.from({length: 24}, (_, h) => {
+            const vals = dates.map(d => hourlyData[d].hours[h] || 0);
+            return Math.max(...vals);
+        });
+
+        new Chart(document.getElementById('hourlyChart'), {
+            type: 'bar',
+            data: {
+                labels: Array.from({length: 24}, (_, i) => `${i.toString().padStart(2, '0')}:00`),
+                datasets: [
+                    {
+                        label: 'Average',
+                        data: hourlyAvg,
+                        backgroundColor: hourlyAvg.map(v => v > 3500 ? '#ff4444' : v > 3000 ? '#ffaa00' : '#00aaff'),
+                        borderRadius: 3
+                    },
+                    {
+                        label: 'Maximum',
+                        data: hourlyMax,
+                        type: 'line',
+                        borderColor: '#ff0066',
+                        backgroundColor: 'transparent',
+                        pointRadius: 3,
+                        pointBackgroundColor: '#ff0066'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#7a8a9a' } }
+                },
+                scales: {
+                    x: { ticks: { color: '#7a8a9a', maxTicksLimit: 12 }, grid: { display: false } },
+                    y: { ticks: { color: '#7a8a9a' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+
+        // Build Heatmap
+        function getHeatClass(value) {
+            if (value < 1500) return 'heat-0';
+            if (value < 2500) return 'heat-1';
+            if (value < 3500) return 'heat-2';
+            if (value < 4500) return 'heat-3';
+            if (value < 5500) return 'heat-4';
+            if (value < 6500) return 'heat-5';
+            return 'heat-6';
+        }
+
+        const heatmapGrid = document.getElementById('heatmapGrid');
+
+        // Header row
+        heatmapGrid.innerHTML = '<div class="heatmap-cell heatmap-header">Date</div>';
+        for (let h = 0; h < 24; h++) {
+            heatmapGrid.innerHTML += `<div class="heatmap-cell heatmap-header">${h.toString().padStart(2, '0')}</div>`;
+        }
+
+        // Data rows
+        dates.slice(0, 12).forEach(date => {
+            const dateLabel = date.slice(5);
+            heatmapGrid.innerHTML += `<div class="heatmap-cell heatmap-label">${dateLabel}</div>`;
+            for (let h = 0; h < 24; h++) {
+                const value = hourlyData[date].hours[h] || 0;
+                const heatClass = getHeatClass(value);
+                heatmapGrid.innerHTML += `<div class="heatmap-cell ${heatClass}" title="${date} ${h}:00 - ${value.toLocaleString()} updates">${value > 0 ? (value/1000).toFixed(1) + 'k' : '-'}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

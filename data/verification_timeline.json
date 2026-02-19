@@ -1,0 +1,68 @@
+{
+  "Bharti Airtel": {
+    "asn": "9498",
+    "region": "India",
+    "timeline": {
+      "Jan 2 (BEFORE)": 12601,
+      "Jan 5 (EARLY)": 37712,
+      "Jan 9 (PEAK)": 85870,
+      "Jan 11 (PATCH)": 12865,
+      "Jan 14 (AFTER)": 46422
+    }
+  },
+  "Indosat": {
+    "asn": "4761",
+    "region": "Indonesia",
+    "timeline": {
+      "Jan 2 (BEFORE)": 1997,
+      "Jan 5 (EARLY)": 3751,
+      "Jan 9 (PEAK)": 9935,
+      "Jan 11 (PATCH)": 2829,
+      "Jan 14 (AFTER)": 8989
+    }
+  },
+  "Reliance Jio": {
+    "asn": "55836",
+    "region": "India",
+    "timeline": {
+      "Jan 2 (BEFORE)": 3467,
+      "Jan 5 (EARLY)": 16501,
+      "Jan 9 (PEAK)": 15991,
+      "Jan 11 (PATCH)": 2489,
+      "Jan 14 (AFTER)": 13261
+    }
+  },
+  "Telkom Indonesia": {
+    "asn": "7713",
+    "region": "Indonesia",
+    "timeline": {
+      "Jan 2 (BEFORE)": 27294,
+      "Jan 5 (EARLY)": 36243,
+      "Jan 9 (PEAK)": 77672,
+      "Jan 11 (PATCH)": 29594,
+      "Jan 14 (AFTER)": 65049
+    }
+  },
+  "Claro Brazil": {
+    "asn": "28573",
+    "region": "Brazil",
+    "timeline": {
+      "Jan 2 (BEFORE)": 24299,
+      "Jan 5 (EARLY)": 37874,
+      "Jan 9 (PEAK)": 58194,
+      "Jan 11 (PATCH)": 34149,
+      "Jan 14 (AFTER)": 53515
+    }
+  },
+  "Google Cloud": {
+    "asn": "15169",
+    "region": "Email",
+    "timeline": {
+      "Jan 2 (BEFORE)": 3179,
+      "Jan 5 (EARLY)": 3928,
+      "Jan 9 (PEAK)": 10054,
+      "Jan 11 (PATCH)": 1873,
+      "Jan 14 (AFTER)": 3940
+    }
+  }
+}

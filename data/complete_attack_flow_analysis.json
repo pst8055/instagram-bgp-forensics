@@ -1,0 +1,124 @@
+{
+  "analysis_title": "Complete Attack Flow Analysis - Instagram Password Reset Flood",
+  "analysis_date": "2026-01-31",
+  "attack_date": "2026-01-09",
+  "peak_time": "08:25 UTC",
+
+  "methodology": {
+    "data_sources": [
+      "RIPE RIS BGP updates for AS32934 (Meta)",
+      "RIPE RIS BGP updates for partner ASNs",
+      "Cloudflare route leak (Jan 22) for edge node mapping",
+      "IPv4/IPv6 geolocation via ip-api.com"
+    ],
+    "prefixes_analyzed": 491,
+    "cities_mapped": 68,
+    "attack_window": "2026-01-09T08:00:00 to 2026-01-09T09:00:00 UTC"
+  },
+
+  "edge_node_response_order": {
+    "description": "Order in which Meta's edge nodes showed BGP activity",
+    "timeline": [
+      {"time": "08:00:19", "location": "Madrid, Spain", "prefix": "31.13.83.0/24", "type": "FIRST RESPONSE"},
+      {"time": "08:00:20", "location": "Los Angeles, USA", "prefix": "57.144.102.0/23", "type": "IMMEDIATE"},
+      {"time": "08:00:23", "location": "Sterling/Ashburn, USA", "prefix": "129.134.28.0/23", "type": "US EAST"},
+      {"time": "08:02:26", "location": "Dublin, Ireland", "prefix": "2a03:2880:ff0b::/48", "type": "EU HUB"},
+      {"time": "08:04:54", "location": "Porto Alegre, Brazil", "prefix": "2a03:2880:f359::/48", "type": "LATAM"},
+      {"time": "08:05:06", "location": "Kyiv, Ukraine", "prefix": "2a03:2880:f068::/48", "type": "EASTERN EU"},
+      {"time": "08:06:12", "location": "Vienna, Austria", "prefix": "2a03:2880:f007::/48", "type": "CENTRAL EU"},
+      {"time": "08:06:33", "location": "GLOBAL", "note": "Multiple edges light up simultaneously", "type": "GLOBAL PROPAGATION"}
+    ]
+  },
+
+  "partner_isp_response_order": {
+    "description": "Order in which partner ISPs showed correlated BGP spikes",
+    "timeline": [
+      {"time": "08:23", "partner": "Indosat (Indonesia)", "asn": "AS4761", "change": "+397%", "type": "FIRST PARTNER"},
+      {"time": "08:25", "partner": "META GLOBAL PEAK", "asn": "AS32934", "updates": 1473, "type": "PEAK"},
+      {"time": "08:27", "partner": "Claro Brazil", "asn": "AS28573", "change": "+139%", "type": "LATAM"},
+      {"time": "08:28", "partner": "Bharti Airtel (India)", "asn": "AS9498", "change": "+581%", "type": "APAC"},
+      {"time": "08:28", "partner": "Reliance Jio (India)", "asn": "AS55836", "change": "+361%", "type": "APAC"},
+      {"time": "08:28", "partner": "Telkom Indonesia", "asn": "AS7713", "change": "+185%", "type": "APAC"},
+      {"time": "08:57", "partner": "Google Cloud (Gmail)", "asn": "AS15169", "change": "+216%", "type": "EMAIL DELIVERY"}
+    ]
+  },
+
+  "highest_load_edge_nodes": [
+    {"location": "Los Angeles, USA", "total_updates": 6606, "peak_minute": "08:25", "peak_count": 1197},
+    {"location": "Dublin, Ireland", "total_updates": 225, "peak_minute": "08:06", "peak_count": 48},
+    {"location": "Kyiv, Ukraine", "total_updates": 101, "peak_minute": "08:05", "peak_count": 34},
+    {"location": "Dallas, USA", "total_updates": 99, "peak_minute": "08:06", "peak_count": 20},
+    {"location": "Madrid, Spain", "total_updates": 104, "peak_minute": "08:00", "peak_count": 14}
+  ],
+
+  "attack_flow_reconstruction": {
+    "phase_1_initial": {
+      "time": "08:00:19 - 08:02:00",
+      "description": "Initial traffic hits EU edges",
+      "affected_edges": ["Madrid", "Los Angeles", "Sterling/Ashburn"],
+      "interpretation": "Attack requests begin arriving at Meta infrastructure"
+    },
+    "phase_2_propagation": {
+      "time": "08:02:26 - 08:06:00",
+      "description": "Traffic spreads to major hubs",
+      "affected_edges": ["Dublin", "Porto Alegre", "Kyiv", "Vienna"],
+      "interpretation": "Meta's routing distributes load across global infrastructure"
+    },
+    "phase_3_global": {
+      "time": "08:06:33",
+      "description": "Global edge activation",
+      "affected_edges": ["London", "Singapore", "Tokyo", "Chicago", "Atlanta", "San Jose"],
+      "interpretation": "All major edges now handling attack traffic"
+    },
+    "phase_4_partner_cascade": {
+      "time": "08:23 - 08:28",
+      "description": "Partner ISPs show correlated spikes",
+      "affected_partners": ["Indosat", "Bharti Airtel", "Jio", "Claro"],
+      "interpretation": "Downstream ISPs see BGP churn from Meta traffic surge"
+    },
+    "phase_5_peak": {
+      "time": "08:25",
+      "description": "Global peak",
+      "updates_per_minute": 1473,
+      "primary_load": "Los Angeles (1197 updates)",
+      "interpretation": "Maximum infrastructure stress"
+    },
+    "phase_6_email": {
+      "time": "08:57",
+      "description": "Email delivery wave",
+      "affected_partners": ["Google Cloud", "Apple iCloud", "Zoho"],
+      "interpretation": "Password reset emails being delivered to user inboxes"
+    }
+  },
+
+  "key_findings": {
+    "attack_entry_point": {
+      "finding": "EU edges (Madrid, then Dublin) received traffic first",
+      "evidence": "08:00:19 first BGP update in Madrid",
+      "implication": "Attack traffic may have originated from or routed through Europe"
+    },
+    "highest_load": {
+      "finding": "Los Angeles bore the heaviest load",
+      "evidence": "6,606 total updates, 1,197 in peak minute alone",
+      "implication": "US West Coast edge heavily stressed - possible Pacific traffic"
+    },
+    "partner_timing": {
+      "finding": "Indonesia ISPs responded first among partners (08:23)",
+      "evidence": "Indosat +397% before Meta global peak",
+      "implication": "APAC region may have been primary target or traffic source"
+    },
+    "email_delay": {
+      "finding": "32-minute delay between peak and email delivery",
+      "evidence": "Google Cloud peaked at 08:57 vs Meta peak at 08:25",
+      "implication": "Email queue processing time"
+    }
+  },
+
+  "conclusions": {
+    "attack_vector": "Application-layer password reset flood using scraped email list",
+    "likely_origin_region": "Uncertain - EU edges responded first but APAC partners showed first correlation",
+    "primary_load_bearer": "Los Angeles, USA edge nodes",
+    "infrastructure_response": "Meta's global edge network distributed load across 68+ cities",
+    "detection_method": "BGP update anomaly analysis correlated with edge node geolocation"
+  }
+}
