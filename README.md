@@ -201,7 +201,7 @@ Everything here comes from public, freely accessible sources. No authentication 
 
 ```bash
 # Clone and set up
-git clone https://github.com/YOUR_USERNAME/instagram-bgp-forensics.git
+git clone https://github.com/pst8055/instagram-bgp-forensics.git
 cd instagram-bgp-forensics
 
 # Create virtual environment
